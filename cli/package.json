@@ -29,7 +29,7 @@
     "node": ">=18"
   },
   "scripts": {
-    "build": "bun build src/main.ts --target node --outfile dist/faultline.js && chmod +x dist/faultline.js",
+    "build": "bun build src/main.ts --target node --outfile dist/faultline.js && bun -e \"require('node:fs').chmodSync('dist/faultline.js', 0o755)\"",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
     "prepublishOnly": "bun run build"

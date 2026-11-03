@@ -52,7 +52,7 @@
     "node": ">=18"
   },
   "scripts": {
-    "build": "rm -rf dist && bun build src/index.ts src/discord.ts src/stack.ts src/webhooks.ts --outdir dist --target node --format esm --splitting && tsc -p tsconfig.build.json",
+    "build": "bun -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && bun build src/index.ts src/discord.ts src/stack.ts src/webhooks.ts --outdir dist --target node --format esm --splitting && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
     "prepublishOnly": "bun run build"

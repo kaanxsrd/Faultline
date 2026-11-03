@@ -1,0 +1,131 @@
+export const metadata = { title: "Discord bots" };
+
+# Discord bots
+
+Faultline was built for a monorepo of Discord bots: several processes, shared packages, prefix and slash commands, and a pile of scheduled work. This guide wires all of it in.
+
+## One client per bot
+
+Call `init` once per process, with a `bot` tag so every event says where it came from:
+
+```ts
+// apps/mainframe/src/main.ts
+import { init } from "faultline-sdk";
+
+export const faultline = init({
+  dsn: process.env.FAULTLINE_DSN,
+  release: process.env.GIT_SHA,
+  environment: process.env.NODE_ENV ?? "production",
+  tags: { bot: "mainframe" },
+});
+```
+
+One DSN for all the bots is usually right: issues from the same shared package then group together, and the `bot` facet tells you which processes hit them.
+
+## Wrap the command router
+
+The helpers in `faultline-sdk/discord` turn discord.js objects into capture context. They only read fields, so they work with any library that has the same shape.
+
+```ts
+import { interactionContext, messageContext } from "faultline-sdk/discord";
+
+// Slash commands, buttons, select menus and modals
+client.on("interactionCreate", async (interaction) => {
+  try {
+    await router.handle(interaction);
+  } catch (err) {
+    faultline.capture(err, interactionContext(interaction));
+    await interaction.reply({ content: "Something went wrong.", ephemeral: true }).catch(() => {});
+  }
+});
+
+// Prefix commands
+async function runPrefix(message: Message, command: Command) {
+  try {
+    await command.execute(message);
+  } catch (err) {
+    faultline.capture(err, messageContext(message, command.name));
+  }
+}
+```
+
+Each event gets these tags, all of them searchable facets on the issue page:
+
+| Tag         | From                                                         |
+| ----------- | ------------------------------------------------------------ |
+| `guild`     | `guildId`, or `dm`                                           |
+| `channel`   | `channelId`                                                  |
+| `command`   | `commandName` plus the subcommand, or your prefix command    |
+| `component` | the first part of a button or menu `customId`                |
+| `kind`      | `slash`, `component`, `prefix` or `event`                    |
+
+The user id and name go into the event's user, and the guild name, message id and the first 300 characters of a prefix command's content go into `extra`.
+
+## Breadcrumbs
+
+Breadcrumbs are the last things that happened before an error. Add them where a trail helps:
+
+```ts
+faultline.addBreadcrumb("voice join", { category: "voice", data: { channel: state.channelId } });
+```
+
+The latest 30 are attached to every event.
+
+## Scheduled work
+
+Anything on a timer becomes a monitor. With the SDK:
+
+```ts
+cron.schedule("*/5 * * * *", () =>
+  faultline.monitor("giveaway-sweep", () => endExpiredGiveaways()),
+);
+```
+
+Create the monitor with a schedule of **every 5 minutes** and a grace period of a few minutes, or let the first ping create it and adjust it in the dashboard. Jobs that run outside the bots, like a weekly model training on a Mac, use the [CLI](/docs/cli).
+
+## Alerts in a staff channel
+
+A Discord webhook channel is the quickest path: alerts arrive as embeds with the issue title, culprit, bot and command.
+
+For buttons, point a **signed webhook** at your bot's API instead. Verify the signature, post the alert as a message with **Resolve** and **Mute** buttons, and call the REST API when a staff member presses one:
+
+```ts
+import { verifyWebhook } from "faultline-sdk/webhooks";
+
+app.post("/faultline", async (req) => {
+  const body = await req.text();
+  const ok = await verifyWebhook(process.env.FAULTLINE_WEBHOOK_SECRET!, {
+    id: req.headers.get("webhook-id")!,
+    timestamp: req.headers.get("webhook-timestamp")!,
+    signature: req.headers.get("webhook-signature")!,
+  }, body);
+  if (!ok) return new Response("bad signature", { status: 401 });
+
+  const alert = JSON.parse(body);
+  if (alert.type === "issue.new" || alert.type === "issue.regressed") {
+    await staffChannel.send({
+      content: `**${alert.issue.shortId}** ${alert.issue.title}`,
+      components: [issueButtons(alert.issue.shortId)],
+    });
+  }
+  return new Response("ok");
+});
+
+// On button press:
+await fetch(`https://faultline.vante.app/api/v1/projects/bots/issues/${shortId}`, {
+  method: "PATCH",
+  headers: { authorization: `Bearer ${process.env.FAULTLINE_TOKEN}`, "content-type": "application/json" },
+  body: JSON.stringify({ status: "resolved" }),
+});
+```
+
+Use an API token with write access, created under **Organization → API tokens**.
+
+## A /status command
+
+Every published status page is also JSON at `/api/v1/status/<slug>`. Your bot can answer `/status` with it:
+
+```ts
+const res = await fetch("https://faultline.vante.app/api/v1/status/vante");
+const { overall, components } = await res.json();
+```

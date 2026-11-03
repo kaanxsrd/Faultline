@@ -1,0 +1,150 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens, shadcn/ui names. Zinc surfaces with one ember accent: a warm
+ * red-orange that reads as "something broke" without shouting. Status colours
+ * (up, late, down) are separate tokens so charts and badges agree.
+ */
+:root {
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0.005 285.8);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0.005 285.8);
+  --primary: oklch(0.585 0.208 33);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.967 0.001 286.4);
+  --secondary-foreground: oklch(0.21 0.006 285.9);
+  --muted: oklch(0.967 0.001 286.4);
+  --muted-foreground: oklch(0.54 0.016 285.9);
+  --accent: oklch(0.96 0.003 286.4);
+  --accent-foreground: oklch(0.21 0.006 285.9);
+  --destructive: oklch(0.577 0.245 27.3);
+  --border: oklch(0.92 0.004 286.3);
+  --input: oklch(0.92 0.004 286.3);
+  --ring: oklch(0.585 0.208 33);
+  --up: oklch(0.627 0.17 149.2);
+  --late: oklch(0.769 0.165 70.1);
+  --down: oklch(0.586 0.222 25.3);
+  --code-bg: oklch(0.17 0.004 286);
+}
+
+.dark {
+  --background: oklch(0.13 0.002 286);
+  --foreground: oklch(0.97 0 0);
+  --card: oklch(0.162 0.003 286);
+  --card-foreground: oklch(0.97 0 0);
+  --primary: oklch(0.72 0.165 40);
+  --primary-foreground: oklch(0.15 0.01 40);
+  --secondary: oklch(0.21 0.003 286);
+  --secondary-foreground: oklch(0.97 0 0);
+  --muted: oklch(0.21 0.003 286);
+  --muted-foreground: oklch(0.7 0.01 286);
+  --accent: oklch(0.22 0.004 286);
+  --accent-foreground: oklch(0.97 0 0);
+  --destructive: oklch(0.704 0.191 22.2);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 13%);
+  --ring: oklch(0.72 0.165 40);
+  --up: oklch(0.723 0.17 149.6);
+  --late: oklch(0.82 0.16 80);
+  --down: oklch(0.68 0.2 24);
+  --code-bg: oklch(0.11 0.002 286);
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-up: var(--up);
+  --color-late: var(--late);
+  --color-down: var(--down);
+  --color-code: var(--code-bg);
+  --animate-pulse-dot: pulse-dot 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklch, currentColor 45%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in oklch, currentColor 0%, transparent);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    color-scheme: light dark;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+}
+
+@utility text-gradient {
+  background-image: linear-gradient(
+    180deg,
+    var(--foreground) 30%,
+    color-mix(in oklch, var(--foreground) 55%, transparent)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility bg-grid {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in oklch, var(--foreground) 6%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklch, var(--foreground) 6%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 44px 44px;
+}
+
+/* Visitors who ask for reduced motion get none, whatever a component sets. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: must override component animations */
+    animation-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: must override component animations */
+    animation-iteration-count: 1 !important;
+    /* biome-ignore lint/complexity/noImportantStyles: must override component transitions */
+    transition-duration: 0.01ms !important;
+  }
+}

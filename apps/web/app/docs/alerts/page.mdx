@@ -1,0 +1,77 @@
+export const metadata = { title: "Alerts" };
+
+# Alerts
+
+Alerts go to **channels**. Each channel picks which kinds it wants:
+
+| Kind              | Sent when                                                     |
+| ----------------- | ------------------------------------------------------------- |
+| `issue.new`       | An event creates a new issue                                  |
+| `issue.regressed` | A resolved issue happens again                                |
+| `monitor.down`    | A monitor misses its deadline, fails or times out             |
+| `monitor.up`      | A down monitor gets a success ping                            |
+
+An issue alerts once when it is new and once per regression, not once per event: a crash loop is one message, not a thousand.
+
+## Delivery
+
+Alerts are written to an outbox in the same database transaction as the change that caused them, then sent by the worker. Failed sends retry after 10 seconds, 1 minute, 5 minutes, 30 minutes and 2 hours, then stop. A `429` waits as long as the receiver asks. A `4xx` other than 408 or 429 is not retried, because the URL is wrong. Every attempt shows up in the **Delivery log**.
+
+## Discord
+
+Create a webhook in the channel (Channel settings → Integrations → Webhooks → New Webhook), copy its URL and add it as a **Discord webhook** channel. Alerts arrive as embeds coloured by kind, with a link to the issue or monitor. Mentions are disabled in every alert, so nothing can ping `@everyone`.
+
+## Signed webhooks
+
+A **signed webhook** channel POSTs JSON to your URL, signed the [Standard Webhooks](https://www.standardwebhooks.com) way. It is how your own bot turns alerts into messages with buttons.
+
+```http
+POST /faultline HTTP/1.1
+content-type: application/json
+webhook-id: msg_2f6c0e3b9b8a4c55a1c0d2e7f4a9b8c1
+webhook-timestamp: 1793750400
+webhook-signature: v1,K5oZfzN95Z9UVu1EsfQmfVNQhnkZ2pj9o9NDN/H/pI4=
+```
+
+```json
+{
+  "id": "msg_2f6c0e3b9b8a4c55a1c0d2e7f4a9b8c1",
+  "type": "issue.new",
+  "createdAt": "2026-11-03T03:00:12.000Z",
+  "summary": "New issue VANTE-41: TypeError: Cannot read properties of null (reading 'roles')",
+  "project": { "id": "…", "slug": "bots", "name": "Vante bots", "url": "https://…" },
+  "issue": {
+    "id": "…",
+    "shortId": "VANTE-41",
+    "title": "TypeError: Cannot read properties of null (reading 'roles')",
+    "culprit": "resolveTarget (apps/mainframe/src/app/commands/(staff)/promote.ts:41)",
+    "level": "error",
+    "count": 1,
+    "tags": { "bot": "mainframe", "command": "promote", "guild": "1194…" },
+    "release": "4f2a9c1",
+    "url": "https://faultline.vante.app/vante/bots/issues/VANTE-41"
+  }
+}
+```
+
+Monitor alerts carry `monitor` instead of `issue`, with `slug`, `name`, `schedule`, `reason`, `lastPingAt`, `output` (for failures) and `downtimeSeconds` (for recoveries).
+
+### Verifying the signature
+
+The signature is `v1,` followed by the base64 HMAC-SHA256 of `id.timestamp.body`, keyed with the base64 part of the channel's `whsec_…` secret. The SDK has a helper:
+
+```ts
+import { verifyWebhook } from "faultline-sdk/webhooks";
+
+const ok = await verifyWebhook(secret, {
+  id: req.headers.get("webhook-id")!,
+  timestamp: req.headers.get("webhook-timestamp")!,
+  signature: req.headers.get("webhook-signature")!,
+}, rawBody);
+```
+
+It rejects timestamps more than five minutes away, so a captured request cannot be replayed later. Always verify against the raw body, before parsing it.
+
+## Testing
+
+**Test** on a channel sends a `test` alert to it alone, whatever kinds it subscribes to.

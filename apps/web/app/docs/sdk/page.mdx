@@ -1,0 +1,98 @@
+export const metadata = { title: "SDK reference" };
+
+# SDK reference
+
+`faultline-sdk` runs on Bun and Node.js 18+, has no dependencies, and never throws into your code: a reporting failure is logged (with `debug: true`) and dropped.
+
+```sh
+bun add faultline-sdk
+```
+
+## init(options)
+
+Creates the default client and returns it. The top-level `capture`, `captureMessage`, `heartbeat`, `monitor` and `flush` functions use it.
+
+| Option             | Default                 | What it does                                                                   |
+| ------------------ | ----------------------- | ------------------------------------------------------------------------------ |
+| `dsn`              | none                    | `https://flp_…@host`. Without it the client is a no-op.                        |
+| `release`          | none                    | A version or git sha. Shown on issues; regressions say which release.          |
+| `environment`      | `NODE_ENV` or `production` | Stored on every event, filterable as a tag.                                 |
+| `server`           | `HOSTNAME`              | The machine or container name.                                                 |
+| `tags`             | `{}`                    | Added to every event, e.g. `{ bot: "mainframe" }`.                             |
+| `root`             | `process.cwd()`         | Stack paths are shown relative to it, so they match across machines.          |
+| `captureUnhandled` | `true`                  | Report `uncaughtException` and `unhandledRejection`.                           |
+| `beforeSend`       | none                    | `(event) => event \| null`. Scrub or drop events before they leave.            |
+| `sampleRate`       | `1`                     | Fraction of error events to keep.                                              |
+| `maxBreadcrumbs`   | `30`                    | Breadcrumbs kept per client.                                                   |
+| `debug`            | `false`                 | Log transport problems with `console.warn`.                                    |
+
+Uncaught exceptions are reported with level `fatal` and tag `handled: no`. The SDK listens with `uncaughtExceptionMonitor`, so it never changes whether your process exits.
+
+## capture(error, context?)
+
+Reports anything that was thrown and returns the event id. Errors keep their class name, message, parsed stack and up to five levels of `cause`. Strings and plain objects are wrapped.
+
+```ts
+faultline.capture(err, {
+  level: "error",                       // fatal | error | warning | info
+  tags: { command: "ban", guild: id },  // short strings, searchable
+  user: { id: user.id, name: user.tag },
+  extra: { options: interaction.options.data },
+  fingerprint: ["discord-rate-limit"],  // optional: group by your own key
+});
+```
+
+The same error object is only reported once, so capturing in a handler and again in a global hook does not double count.
+
+## captureMessage(message, context?)
+
+For things worth knowing that are not exceptions. Level defaults to `info`.
+
+```ts
+faultline.captureMessage("Gateway reconnect storm: 12 resumes in a minute", { level: "warning" });
+```
+
+## scope(context)
+
+Returns a child client that adds tags, a user or extras to everything it sends. Use it per bot, per request or per command.
+
+```ts
+const security = faultline.scope({ tags: { bot: "security" } });
+security.capture(err, { tags: { rule: "antinuke" } });
+```
+
+## addBreadcrumb(message, data?)
+
+```ts
+faultline.addBreadcrumb("role menu updated", { category: "db", data: { guild } });
+```
+
+## heartbeat(slug, kind?, body?)
+
+Pings a monitor by slug. `kind` is `success` (default), `start` or `fail`; `body` is an optional message (the last 10 KB are kept). Resolves `true` if the server accepted it.
+
+## monitor(slug, job)
+
+Runs `job` between a start and a finish ping. If it throws, the error is captured with tag `monitor`, a fail ping carries its message, and the error is re-thrown.
+
+```ts
+await faultline.monitor("staff-rank-check", async () => {
+  await checkStaffRanks();
+});
+```
+
+## flush(timeoutMs?)
+
+Events are batched and sent within a second. Call `flush` before a deliberate `process.exit()`; it resolves `false` if the timeout passed first.
+
+## Discord helpers
+
+`faultline-sdk/discord` exports `interactionContext(interaction, extra?)` and `messageContext(message, command?, extra?)`. See [Discord bots](/docs/discord-bots).
+
+## Webhook verification
+
+`faultline-sdk/webhooks` exports `verifyWebhook(secret, headers, body)` for receiving [signed alerts](/docs/alerts#signed-webhooks).
+
+## The wire format
+
+Anything that can POST JSON can report to Faultline; the SDK is a convenience. See `POST /api/v1/ingest` in the [API reference](/docs/api#ingest).

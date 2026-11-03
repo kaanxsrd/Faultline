@@ -1,0 +1,42 @@
+export const metadata = { title: "Status pages" };
+
+# Status pages
+
+Each project can publish a status page at `/status/<slug>` for the people who use what you run. When the bot is down, they check the page instead of your DMs.
+
+## What it shows
+
+- An overall state: **operational**, **degraded** (a component is down, or a degraded notice is active), **outage** (an outage notice, or every component down) or **maintenance**.
+- **Components**: the monitors you marked *Show on the status page*, each with its current state, 90-day uptime and one bar per day. A day turns amber for under an hour of downtime and red past that.
+- **Notices** you post: maintenance windows and incident updates, with a severity. Active ones sit on top; resolved ones from the last 14 days are listed below.
+
+Visitors never see ping URLs, schedules or error details.
+
+## Publishing
+
+Under **Status page**, turn on *Published*, pick the address and a title, then mark monitors public in their settings. The page refreshes itself every 30 seconds.
+
+## JSON
+
+The same data is public JSON, cached for 30 seconds, with CORS open:
+
+```sh
+curl https://faultline.vante.app/api/v1/status/vante
+```
+
+```json
+{
+  "title": "Vante",
+  "overall": "degraded",
+  "components": [
+    { "slug": "mainframe", "name": "Mainframe", "status": "up", "uptime": 0.9994, "days": [ … ] },
+    { "slug": "model-training", "name": "Weekly model training", "status": "down", "uptime": 0.97, "days": [ … ] }
+  ],
+  "notices": [],
+  "updatedAt": "2026-11-03T08:00:00.000Z"
+}
+```
+
+## Embedding
+
+Status pages may be framed (the dashboard may not), so you can embed one on your own site with an `<iframe>`.

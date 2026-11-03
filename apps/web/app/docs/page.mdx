@@ -1,0 +1,74 @@
+export const metadata = { title: "Getting started" };
+
+# Getting started
+
+Faultline does two jobs. It **groups the errors** your code throws into issues with the context needed to fix them, and it **watches your scheduled jobs** so you hear about the one that silently stopped running. Alerts for both go to Discord, or to any URL you like.
+
+This guide takes about five minutes: create a project, send an error, add a heartbeat, connect an alert.
+
+## 1. Create a project
+
+[Sign up](/sign-up), name your organization and your first project. The next page shows the project's **DSN**:
+
+```text
+https://flp_3kQ9xZ2mWaB7cR4tYu8vNe1@faultline.vante.app
+```
+
+The DSN carries an ingest-only key. It can send events and heartbeat pings, and nothing else, so it is fine in a bot's `.env`.
+
+## 2. Send an error
+
+```sh
+bun add faultline-sdk     # or: npm install faultline-sdk
+```
+
+```ts
+import { init } from "faultline-sdk";
+
+const faultline = init({
+  dsn: process.env.FAULTLINE_DSN,
+  release: process.env.GIT_SHA,
+  tags: { bot: "mainframe" },
+});
+
+faultline.capture(new Error("Hello from Faultline"));
+```
+
+From the moment `init` runs, uncaught exceptions and unhandled promise rejections are reported too. Open **Issues**: the error is there within a second, with its stack trace, tags and the machine it came from.
+
+<Callout>
+No DSN, no traffic: without `dsn` the client is a silent no-op, so tests and local runs need no special casing.
+</Callout>
+
+## 3. Watch a job
+
+Create a monitor under **Monitors → New monitor**, or skip that step: pinging an unknown slug creates an hourly monitor you can adjust later.
+
+```ts
+await faultline.monitor("daily-report", async () => {
+  await sendDailyReport();
+});
+```
+
+`monitor()` sends a start ping, runs the job, then a success ping. A throw sends a failure ping, captures the error tagged with the monitor, and re-throws. For jobs outside your app, wrap the command with the [CLI](/docs/cli):
+
+```sh
+faultline run model-training -- bun run train:model
+```
+
+## 4. Get told
+
+Under **Alerts**, paste a Discord webhook URL (channel settings → Integrations → Webhooks) and press **Test**. From then on the channel hears about:
+
+| Alert             | When                                                         |
+| ----------------- | ------------------------------------------------------------ |
+| New issue         | An error that has never happened before                      |
+| Regression        | An issue you resolved happens again                          |
+| Monitor down      | A ping is late, a run reports a failure, or never finishes   |
+| Monitor recovered | The next successful ping after an outage, with its downtime  |
+
+## Next
+
+- Running Discord bots? [Discord bots](/docs/discord-bots) shows the router wrapper, tags and staff-channel buttons.
+- Every option of `init`, `capture` and `scope` is in the [SDK reference](/docs/sdk).
+- Want your users to see what is up? Publish a [status page](/docs/status-pages).

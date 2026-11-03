@@ -1,0 +1,79 @@
+export const metadata = { title: "Heartbeat monitors" };
+
+# Heartbeat monitors
+
+A monitor knows when a job is supposed to run. Your job pings Faultline when it runs; if the ping does not come, Faultline tells you. Logs cannot do this, because a job that never ran writes no log.
+
+## Schedules
+
+| Kind     | Example                     | Next run expected                          |
+| -------- | --------------------------- | ------------------------------------------ |
+| Interval | every 10 minutes            | 10 minutes after the last ping             |
+| Cron     | `0 3 * * 1`, Europe/Istanbul | the next matching time in that time zone   |
+
+Cron expressions have five fields (minute, hour, day of month, month, day of week) with lists, ranges, steps, month and day names, and `@hourly`, `@daily`, `@weekly`, `@monthly`, `@yearly`. When both day fields are set, a day matches if either does, like classic cron.
+
+The **grace period** is how late a ping may be before the monitor goes down. Set it to the longest a healthy run can take plus some slack.
+
+## When a monitor goes down
+
+| Reason    | What happened                                                          |
+| --------- | ---------------------------------------------------------------------- |
+| `missed`  | No success ping by the expected time plus grace.                       |
+| `failed`  | The job sent a fail ping, or an exit code other than 0.                |
+| `timeout` | A start ping was not followed by a finish within the max run time.     |
+
+Each outage is one incident and one **Monitor down** alert. The next success ping closes it and sends **Monitor recovered** with the downtime. Paused monitors never go down; resuming starts the clock again from that moment.
+
+New monitors wait for their first ping, but not forever: if nothing arrives by the first deadline, the monitor goes down. A job that was never wired up is still a job that is not running.
+
+## Ping URLs
+
+Every monitor has its own URL, and every project can address monitors by slug:
+
+```text
+https://faultline.vante.app/hb/flm_8Hq2…          monitor token
+https://faultline.vante.app/hb/flp_3kQ9…/backup   project key + slug
+```
+
+Append to either:
+
+| Suffix          | Meaning                                       |
+| --------------- | --------------------------------------------- |
+| (nothing)       | success                                       |
+| `/start`        | a run started (enables durations and timeouts) |
+| `/fail`         | the run failed                                |
+| `/<exit code>`  | `0` is success, anything else is a failure    |
+
+GET, HEAD, POST and PUT all work. A POST body (up to 10 KB, the end is kept) is stored with the ping and shown in **Monitor down** alerts, so the last lines of a failed run are right there.
+
+```sh
+curl -fsS -m 10 --retry 3 https://faultline.vante.app/hb/flm_8Hq2…
+curl -fsS -m 10 --data-binary @job.log https://faultline.vante.app/hb/flm_8Hq2…/1
+```
+
+## Monitors that create themselves
+
+With **Create monitors on first ping** on (the default), a ping to `/hb/<project key>/<new-slug>` creates the monitor as hourly with five minutes of grace. Adjust the schedule once it shows up. Turn it off under project settings to accept only monitors you created.
+
+## Monitors as code
+
+Declare monitors next to the jobs and `PUT` them on deploy; the call is idempotent:
+
+```sh
+curl -X PUT https://faultline.vante.app/api/v1/projects/bots/monitors/model-training \
+  -H "authorization: Bearer $FAULTLINE_TOKEN" -H "content-type: application/json" \
+  -d '{"name":"Weekly model training","scheduleKind":"cron","cron":"0 3 * * 1","timezone":"Europe/Istanbul","graceSeconds":3600,"maxRuntimeSeconds":7200}'
+```
+
+## From the SDK and the CLI
+
+```ts
+await faultline.monitor("giveaway-sweep", () => endExpiredGiveaways());
+```
+
+```sh
+faultline run model-training -- bun run train:model
+```
+
+See the [SDK reference](/docs/sdk#monitorslug-job) and the [CLI](/docs/cli).

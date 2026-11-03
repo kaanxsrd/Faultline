@@ -1,0 +1,37 @@
+export const metadata = { title: "Grouping and issues" };
+
+# Grouping and issues
+
+Every event gets a **fingerprint**. Events with the same fingerprint are one **issue**: one row in the list, one alert, one thing to resolve.
+
+## How fingerprints are made
+
+1. If the event has a `fingerprint` from the SDK, that is used. The value `{{default}}` inside it expands to the computed fingerprint, so `["{{default}}", guildId]` splits an issue per guild.
+2. Otherwise, if the stack has **in-app frames** (not `node_modules`, not runtime internals), the fingerprint is the exception type plus the file and function of the five innermost in-app frames. Line numbers are left out on purpose: adding a line above a bug does not turn it into a new issue.
+3. With no usable frames, it is the exception type plus the message with numbers, ids, Discord snowflakes, UUIDs, URLs and quoted values masked. `Unknown member 123456789012345678` and `Unknown member 987654321098765432` are the same issue.
+
+## Issue ids
+
+Issues get short ids with the project prefix: `VANTE-12`. Change the prefix under project settings; existing ids follow.
+
+## States
+
+| State      | Meaning                                                                                |
+| ---------- | -------------------------------------------------------------------------------------- |
+| Unresolved | Needs attention. New issues start here.                                                |
+| Resolved   | You fixed it. If it happens again it **regresses**: back to unresolved, with an alert. |
+| Muted      | Stop hearing about it, for an hour, a day, a week or until unmuted. No alerts while muted. |
+
+Resolve and mute from the issue page, the [CLI](/docs/cli) or the [API](/docs/api).
+
+## What an issue shows
+
+- Event counts in hourly buckets for the list's 24-hour sparkline and the issue's 14-day chart.
+- The latest event's stack trace, with in-app frames highlighted and library frames folded, plus each `cause`.
+- Tag facets: the top values of `bot`, `command`, `guild`, `environment`, `release` and your own tags across the last 500 events.
+- Users affected, breadcrumbs, `extra` data, runtime and SDK.
+- First and latest release.
+
+## Retention
+
+Raw events are kept for 30 days by default (1 to 365, per project). Issues, their counts and their hourly history stay after their events are gone.

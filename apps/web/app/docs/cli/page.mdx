@@ -1,0 +1,91 @@
+export const metadata = { title: "CLI" };
+
+# CLI
+
+`faultline-cli` wraps cron jobs with heartbeats and lets you triage issues from a terminal. It runs on Node.js 18+ and Bun and has no dependencies.
+
+```sh
+npm install -g faultline-cli
+faultline --help
+```
+
+## faultline run
+
+Runs a command between a start and a finish ping:
+
+```sh
+faultline run model-training -- bun run train:model
+```
+
+- Sends `/start`, then runs the command with your terminal's stdin, stdout and stderr.
+- Keeps the last 10 KB of output.
+- On exit `0` sends a success ping; on anything else sends the exit code and the output tail, so the alert shows why it failed.
+- Exits with the command's exit code, so cron and launchd still see failures.
+- Forwards `SIGINT` and `SIGTERM` to the command.
+
+The monitor is a slug (with `FAULTLINE_DSN` set, or `--dsn`) or a full ping URL:
+
+```sh
+faultline run https://faultline.vante.app/hb/flm_8Hq2… -- ./backup.sh
+```
+
+Network problems never fail your job: pings retry three times, then a warning is printed and the job's own exit code wins.
+
+### In a crontab
+
+```sh
+FAULTLINE_DSN=https://flp_…@faultline.vante.app
+0 3 * * 1  faultline run model-training -- /usr/local/bin/bun run train:model
+```
+
+### In launchd (macOS)
+
+Put the full command in `ProgramArguments`:
+
+```xml
+<array>
+  <string>/opt/homebrew/bin/faultline</string>
+  <string>run</string>
+  <string>model-training</string>
+  <string>--</string>
+  <string>/Users/kaan/.bun/bin/bun</string>
+  <string>run</string>
+  <string>train:model</string>
+</array>
+```
+
+If the Mac is asleep at 03:00, the job does not run, no ping arrives, and the monitor goes down once its grace period passes. That is the point.
+
+## faultline ping
+
+```sh
+faultline ping nightly-backup
+faultline ping nightly-backup --start
+faultline ping nightly-backup --fail -m "disk full"
+```
+
+## Issues and monitors
+
+Create an API token under **Organization → API tokens**, then:
+
+```sh
+faultline login --token fla_… --project bots   # --url for self-hosted servers
+faultline issues                               # unresolved, newest first
+faultline issues --status resolved
+faultline resolve VANTE-41
+faultline mute VANTE-38 --for 1d               # 1h, 8h, 1d or 7d; omit for until unmuted
+faultline unresolve VANTE-41
+faultline monitors
+```
+
+The token and defaults are saved to `~/.config/faultline/config.json` with `0600` permissions.
+
+## Environment
+
+| Variable            | Used for                                                 |
+| ------------------- | -------------------------------------------------------- |
+| `FAULTLINE_DSN`     | Monitor slugs in `run` and `ping`                        |
+| `FAULTLINE_URL`     | API server (default `https://faultline.vante.app`)       |
+| `FAULTLINE_TOKEN`   | API token; overrides the saved one                       |
+| `FAULTLINE_PROJECT` | Default project for API commands                         |
+| `NO_COLOR`          | Plain output                                             |

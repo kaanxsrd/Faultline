@@ -1,0 +1,144 @@
+export const metadata = { title: "REST API" };
+
+# REST API
+
+Base URL: `https://faultline.vante.app/api/v1`. Requests and responses are JSON. The machine-readable contract is [`api/openapi.yaml`](https://github.com/kaanxsrd/faultline/blob/main/api/openapi.yaml).
+
+## Authentication
+
+There are two kinds of credentials:
+
+| Credential   | Looks like | Can                                            | Sent as                                 |
+| ------------ | ---------- | ---------------------------------------------- | --------------------------------------- |
+| Project key  | `flp_…`    | Send events and heartbeats for one project     | `x-faultline-key` header, or in the DSN |
+| API token    | `fla_…`    | Read (and with write access, change) one organization | `Authorization: Bearer fla_…`    |
+
+Create API tokens under **Organization → API tokens**. Tokens are stored hashed and shown once. Each token gets 300 requests a minute.
+
+Errors look like this, with a matching HTTP status:
+
+```json
+{ "error": { "code": "not_found", "message": "No issue VANTE-99 in bots." } }
+```
+
+## Ingest
+
+### POST /ingest
+
+Sends up to 50 events in one request (1 MB at most), either as `{ "events": [ … ] }` or a single event object. Authenticated with the project key; CORS is open so browsers can report too. Each project accepts 1,000 events a minute; past that you get `429` with `retry-after`.
+
+```sh
+curl https://faultline.vante.app/api/v1/ingest \
+  -H "x-faultline-key: flp_…" -H "content-type: application/json" \
+  -d '{
+    "id": "8b1f0a6e2c4d4e7f9a0b1c2d3e4f5a6b",
+    "timestamp": "2026-11-03T08:00:00Z",
+    "level": "error",
+    "exception": {
+      "type": "BackupError",
+      "value": "pg_dump exited with 1",
+      "frames": [{ "file": "scripts/backup.sh", "function": "dump", "line": 12, "inApp": true }]
+    },
+    "tags": { "host": "vds-1" }
+  }'
+```
+
+`202 Accepted`:
+
+```json
+{ "accepted": 1, "duplicates": 0, "rejected": [], "issues": ["VANTE-42"] }
+```
+
+| Field         | Type                                   | Notes                                                       |
+| ------------- | -------------------------------------- | ----------------------------------------------------------- |
+| `id`          | 32 lowercase hex characters            | Required. Re-sending the same id is counted as a duplicate. |
+| `timestamp`   | ISO 8601                               | Required. Clamped to the last 30 days and not the future.   |
+| `level`       | `fatal`, `error`, `warning`, `info`    | Default `error`.                                            |
+| `exception`   | `{ type, value, frames[], stack?, causes? }` | `frames` outermost call first. Needs this or `message`. |
+| `message`     | string                                 | For non-exception events.                                   |
+| `tags`        | `{ [key]: string }`                    | Keys up to 64 characters, values up to 200.                 |
+| `user`        | `{ id?, name? }`                       |                                                             |
+| `extra`       | object                                 | Free-form JSON.                                             |
+| `breadcrumbs` | `{ timestamp, message, category?, level?, data? }[]` | Up to 100.                                    |
+| `release`, `environment`, `server` | string            |                                                             |
+| `fingerprint` | string[]                               | Overrides [grouping](/docs/grouping).                        |
+
+Invalid events are listed in `rejected` with their index; the rest of the batch is still stored.
+
+## Heartbeats
+
+`/hb/<token>` and `/hb/<project key>/<slug>`, with optional `/start`, `/fail` or `/<exit code>`. Any method. See [Heartbeat monitors](/docs/heartbeats#ping-urls).
+
+## Projects
+
+### GET /projects
+
+```json
+{
+  "organization": "vante",
+  "projects": [{ "id": "…", "slug": "bots", "name": "Vante bots", "shortPrefix": "VANTE", "url": "…" }]
+}
+```
+
+## Issues
+
+### GET /projects/:project/issues
+
+| Query    | Default      |                                                |
+| -------- | ------------ | ---------------------------------------------- |
+| `status` | `unresolved` | `unresolved`, `resolved`, `muted` or `all`     |
+| `query`  | none         | Case-insensitive search in titles              |
+| `limit`  | 25           | Up to 100, newest `lastSeen` first             |
+
+Each issue has `id`, `shortId`, `title`, `culprit`, `level`, `status`, `count`, `firstSeen`, `lastSeen`, `resolvedAt`, `mutedUntil`, `regressedAt`, `firstRelease`, `lastRelease`, `tags` and `url`.
+
+### GET /projects/:project/issues/:shortId
+
+The issue plus `latestEvent`, the full payload of its most recent event.
+
+### PATCH /projects/:project/issues/:shortId
+
+Needs a write token.
+
+```json
+{ "status": "muted", "mutedForSeconds": 86400 }
+```
+
+`status` is `resolved`, `unresolved` or `muted`. Leave out `mutedForSeconds` to mute until unmuted.
+
+## Monitors
+
+### GET /projects/:project/monitors
+
+Each monitor has `slug`, `name`, `status` (`new`, `up`, `down`, `paused`), `downReason`, a readable `schedule`, the raw schedule fields, `lastPingAt`, `lastDurationMs`, `dueAt`, `pingUrl` and `url`.
+
+### GET /projects/:project/monitors/:slug
+
+### PUT /projects/:project/monitors/:slug
+
+Creates or updates. Needs a write token. Returns `201` when created, `200` when updated.
+
+```json
+{
+  "name": "Weekly model training",
+  "scheduleKind": "cron",
+  "cron": "0 3 * * 1",
+  "timezone": "Europe/Istanbul",
+  "graceSeconds": 3600,
+  "maxRuntimeSeconds": 7200,
+  "isPublic": true,
+  "paused": false
+}
+```
+
+For intervals, send `"scheduleKind": "interval"` and `intervalSeconds` (60 or more) instead of `cron`.
+
+### DELETE /projects/:project/monitors/:slug
+
+`204` on success.
+
+## Status pages
+
+### GET /status/:slug
+
+Public, no authentication. See [Status pages](/docs/status-pages#json).

@@ -1,0 +1,75 @@
+export const metadata = { title: "Self-hosting" };
+
+# Self-hosting
+
+Faultline is three processes and one database:
+
+| Service    | What it does                                                         |
+| ---------- | -------------------------------------------------------------------- |
+| **web**    | Next.js: dashboard, docs, ingest, heartbeats, REST API, status pages  |
+| **worker** | Bun: missed heartbeats, alert delivery with retries, retention        |
+| **PostgreSQL** | Everything durable, including the alert outbox                   |
+
+There is no Redis and no separate queue. Every worker query claims rows with `FOR UPDATE SKIP LOCKED`, so you can run two workers for redundancy.
+
+## With Docker Compose
+
+On a host with Docker, ports 80 and 443 open, and a DNS record pointing at it:
+
+```sh
+git clone https://github.com/kaanxsrd/faultline && cd faultline
+cp deploy/production.env.example .env.production   # domain and secrets
+docker compose -f docker-compose.prod.yml --env-file .env.production up -d
+```
+
+That starts Caddy with automatic HTTPS, the web app, the worker and PostgreSQL. Migrations run before the web app starts. Then open your domain, create the first account, and set `ALLOW_SIGNUPS=false` once your team is in.
+
+## Configuration
+
+| Variable              | Required | Default                 |                                                            |
+| --------------------- | -------- | ----------------------- | ---------------------------------------------------------- |
+| `DATABASE_URL`        | yes      |                         | PostgreSQL 15 or newer                                     |
+| `APP_URL`             | yes      | `http://localhost:3000` | Public URL. DSNs, ping URLs and alert links are built from it. |
+| `BETTER_AUTH_SECRET`  | yes      |                         | 32+ random characters: `openssl rand -base64 32`           |
+| `ALLOW_SIGNUPS`       |          | `true`                  | `false` closes sign-up; invites still work                 |
+| `WORKER_TICK_SECONDS` |          | `10`                    | How often the worker checks deadlines and the outbox       |
+| `WORKER_PORT`         |          | `8081`                  | Worker health check at `/healthz`                          |
+| `FAULTLINE_DSN`       |          |                         | Lets the worker report its own errors, to any Faultline    |
+
+Alert URLs must be `https://` unless `APP_URL` itself is `http://` (local development).
+
+## Health checks
+
+- Web: `GET /healthz` checks the database.
+- Worker: `GET :8081/healthz` fails if no tick completed in three intervals.
+
+Point an outside uptime checker at both. Faultline cannot alert you that Faultline is down.
+
+## Backups
+
+All state is in PostgreSQL. `pg_dump` it on a schedule, and wrap that in `faultline run` so you know the backup ran:
+
+```sh
+0 4 * * *  faultline run db-backup -- pg_dump -Fc -f /backups/faultline-$(date +\%F).dump "$DATABASE_URL"
+```
+
+## Upgrading
+
+```sh
+git pull
+docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+```
+
+Migrations apply automatically and are additive within a major version.
+
+## Without Docker
+
+Requires [Bun](https://bun.sh) 1.3+ and PostgreSQL.
+
+```sh
+bun install
+bun run db:migrate
+bun run build
+bun run --cwd apps/web start      # web on :3000
+bun run --cwd services/worker start
+```

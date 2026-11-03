@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Faultline database schema (Drizzle), migrations and seed data.",
-  "license": "MIT",
+  "license": "GPL-3.0-only",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",

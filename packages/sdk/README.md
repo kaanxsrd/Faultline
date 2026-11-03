@@ -78,4 +78,4 @@ Options, grouping and the wire format are documented at **[faultline.vante.app/d
 
 ## License
 
-MIT
+[GNU General Public License v3.0](LICENSE)

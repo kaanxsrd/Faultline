@@ -60,7 +60,7 @@ const FEATURES = [
   {
     icon: Server,
     title: "Yours to run",
-    body: "Next.js, a Bun worker and PostgreSQL. One docker compose file, no Redis, no queue to babysit. MIT licensed.",
+    body: "Next.js, a Bun worker and PostgreSQL. One docker compose file, no Redis, no queue to babysit. Free software under the GPL.",
   },
 ];
 
@@ -182,7 +182,7 @@ export default function Home() {
           <h2 className="text-3xl font-semibold tracking-tight">Run it yourself, or use ours</h2>
           <p className="text-muted-foreground mx-auto mt-3 max-w-xl">
             The hosted service at faultline.vante.app, or your own server with one docker compose
-            file. Same code, MIT licensed.
+            file. Same code, free software under the GPL.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/sign-up" className={buttonClass("default", "lg")}>

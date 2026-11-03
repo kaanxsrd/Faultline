@@ -53,4 +53,4 @@ Full guide: **[faultline.vante.app/docs/cli](https://faultline.vante.app/docs/cl
 
 ## License
 
-MIT
+[GNU General Public License v3.0](LICENSE)

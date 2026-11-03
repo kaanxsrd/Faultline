@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Faultline domain logic shared by the web app and the worker: grouping, schedules, alerts.",
-  "license": "MIT",
+  "license": "GPL-3.0-only",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",

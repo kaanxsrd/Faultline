@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Faultline web app: marketing site, docs, dashboard, ingest, REST API and status pages.",
-  "license": "MIT",
+  "license": "GPL-3.0-only",
   "type": "module",
   "scripts": {
     "dev": "bun --env-file=../../.env next dev --port 3000",

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Faultline worker: missed heartbeats, alert delivery with retries, retention.",
-  "license": "MIT",
+  "license": "GPL-3.0-only",
   "type": "module",
   "scripts": {
     "dev": "bun --env-file=../../.env --watch src/main.ts",

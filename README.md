@@ -24,7 +24,7 @@
 [![Standard Webhooks](https://img.shields.io/badge/webhooks-signed-e5532d?style=flat-square&logo=webauthn&logoColor=white)](https://www.standardwebhooks.com)
 [![OpenAPI](https://img.shields.io/badge/API-OpenAPI_3.0-6ba539?style=flat-square&logo=openapiinitiative&logoColor=white)](api/openapi.yaml)
 [![Biome](https://img.shields.io/badge/lint-Biome-60a5fa?style=flat-square&logo=biome&logoColor=white)](https://biomejs.dev)
-[![License: MIT](https://img.shields.io/badge/license-MIT-e5532d?style=flat-square)](LICENSE)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-e5532d?style=flat-square)](LICENSE)
 
 **[Website](https://faultline.vante.app)** ·
 **[Docs](https://faultline.vante.app/docs)** ·
@@ -317,7 +317,7 @@ docs              Architecture, deployment and the README images
 
 ## License
 
-[MIT](LICENSE) © Vante.
+[GNU General Public License v3.0](LICENSE) © Vante. Faultline is free software: you can redistribute and modify it under the terms of the GPL, version 3. It comes with no warranty.
 
 <div align="center">
 <br>

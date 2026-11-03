@@ -65,7 +65,7 @@ export function SiteFooter() {
       <div className="text-muted-foreground mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm">
         <div className="flex items-center gap-3">
           <Logo className="text-foreground" />
-          <span>MIT licensed. Built by Vante.</span>
+          <span>GPL-3.0 licensed. Built by Vante.</span>
         </div>
         <nav className="flex gap-5">
           <Link href="/docs" className="hover:text-foreground">

@@ -1,0 +1,11 @@
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Heartbeats and ingest are small and frequent; keep them off the access log noise.
+	@quiet path /hb/* /api/v1/ingest /healthz
+	log_skip @quiet
+
+	reverse_proxy web:3000 {
+		header_up X-Forwarded-For {remote_host}
+	}
+}

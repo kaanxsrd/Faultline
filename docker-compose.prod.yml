@@ -1,0 +1,83 @@
+# Production: Caddy (automatic HTTPS), the web app, the worker and PostgreSQL.
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+
+  web:
+    build: .
+    image: faultline:latest
+    restart: unless-stopped
+    environment: &app-env
+      DATABASE_URL: postgres://faultline:${POSTGRES_PASSWORD}@postgres:5432/faultline
+      APP_URL: https://${DOMAIN}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      ALLOW_SIGNUPS: ${ALLOW_SIGNUPS:-true}
+      FAULTLINE_DSN: ${FAULTLINE_DSN:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "bun",
+          "-e",
+          "fetch('http://localhost:3000/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  worker:
+    image: faultline:latest
+    restart: unless-stopped
+    command: ["bun", "services/worker/src/main.ts"]
+    environment:
+      <<: *app-env
+      WORKER_TICK_SECONDS: ${WORKER_TICK_SECONDS:-10}
+    depends_on:
+      web:
+        condition: service_started
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "bun",
+          "-e",
+          "fetch('http://localhost:8081/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: faultline
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: faultline
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U faultline"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

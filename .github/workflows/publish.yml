@@ -1,0 +1,39 @@
+name: Publish packages
+
+# Tag sdk-v1.2.3 or cli-v1.2.3 to publish faultline-sdk or faultline-cli to npm.
+on:
+  push:
+    tags: ["sdk-v*", "cli-v*"]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - run: bun install --frozen-lockfile
+      - name: Pick the package
+        id: pkg
+        run: |
+          case "$GITHUB_REF_NAME" in
+            sdk-v*) echo "dir=packages/sdk" >> "$GITHUB_OUTPUT" ;;
+            cli-v*) echo "dir=cli" >> "$GITHUB_OUTPUT" ;;
+          esac
+      - run: bun run build
+        working-directory: ${{ steps.pkg.outputs.dir }}
+      - run: bun test
+        working-directory: ${{ steps.pkg.outputs.dir }}
+      - run: npm publish --provenance --access public
+        working-directory: ${{ steps.pkg.outputs.dir }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

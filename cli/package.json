@@ -1,0 +1,42 @@
+{
+  "name": "faultline-cli",
+  "version": "1.0.0",
+  "description": "Wrap cron jobs with heartbeats and triage Faultline issues from your terminal.",
+  "license": "MIT",
+  "type": "module",
+  "author": "Vante",
+  "homepage": "https://faultline.vante.app/docs/cli",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kaanxsrd/faultline.git",
+    "directory": "cli"
+  },
+  "keywords": [
+    "cron",
+    "heartbeat",
+    "monitoring",
+    "faultline"
+  ],
+  "bin": {
+    "faultline": "dist/faultline.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "bun build src/main.ts --target node --outfile dist/faultline.js && chmod +x dist/faultline.js",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "prepublishOnly": "bun run build"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.4",
+    "@types/node": "26.6.6",
+    "typescript": "6.0.3"
+  }
+}

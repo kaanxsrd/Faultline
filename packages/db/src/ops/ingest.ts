@@ -1,6 +1,6 @@
 import { culprit, eventSchema, fingerprint, type IngestEvent, issueTitle } from "@faultline/core";
+import type { EventPayload } from "@vantedev/faultline-sdk";
 import { and, eq, sql } from "drizzle-orm";
-import type { EventPayload } from "faultline-sdk";
 import type { Db } from "../index";
 import { event, issue, issueHourly, organization, project } from "../schema";
 import { enqueueAlert } from "./alerts";

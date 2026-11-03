@@ -68,7 +68,7 @@ Every claim uses `SKIP LOCKED` and every write is idempotent, so running a secon
 
 ## Alerts
 
-Payloads are built in `packages/core/src/alerts.ts`. Discord gets embeds with mentions disabled. Webhooks get JSON signed per [Standard Webhooks](https://www.standardwebhooks.com): `webhook-id`, `webhook-timestamp`, and `webhook-signature: v1,<base64 HMAC-SHA256 of id.timestamp.body>`. `faultline-sdk/webhooks` verifies it, constant-time and with a five-minute replay window.
+Payloads are built in `packages/core/src/alerts.ts`. Discord gets embeds with mentions disabled. Webhooks get JSON signed per [Standard Webhooks](https://www.standardwebhooks.com): `webhook-id`, `webhook-timestamp`, and `webhook-signature: v1,<base64 HMAC-SHA256 of id.timestamp.body>`. `@vantedev/faultline-sdk/webhooks` verifies it, constant-time and with a five-minute replay window.
 
 ## Auth and access
 

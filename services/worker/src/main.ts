@@ -11,7 +11,7 @@
  */
 import { createDatabase, DEFAULT_DATABASE_URL } from "@faultline/db";
 import { applyRetention, checkOverdue, deliverPending, unmuteExpired } from "@faultline/db/ops";
-import { init } from "faultline-sdk";
+import { init } from "@vantedev/faultline-sdk";
 import { z } from "zod";
 
 const env = z

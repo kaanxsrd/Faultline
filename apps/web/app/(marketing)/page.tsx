@@ -64,8 +64,8 @@ const FEATURES = [
   },
 ];
 
-const SDK = `import { init } from "faultline-sdk";
-import { interactionContext } from "faultline-sdk/discord";
+const SDK = `import { init } from "@vantedev/faultline-sdk";
+import { interactionContext } from "@vantedev/faultline-sdk/discord";
 
 const faultline = init({
   dsn: process.env.FAULTLINE_DSN,
@@ -121,7 +121,7 @@ export default function Home() {
               </Link>
             </div>
             <p className="text-muted-foreground mt-6 font-mono text-xs">
-              bun add faultline-sdk · npm i -g faultline-cli
+              bun add @vantedev/faultline-sdk · npm i -g @vantedev/faultline-cli
             </p>
           </div>
           <HeroVisual />

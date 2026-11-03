@@ -4,6 +4,12 @@ All notable changes to Faultline. The format follows [Keep a Changelog](https://
 
 ## [1.1.0] - 2026-11-03
 
+### Changed
+
+- The npm packages are now `@vantedev/faultline-sdk` and `@vantedev/faultline-cli`. The command is still `faultline`.
+- Faultline is licensed under the GNU General Public License v3.0.
+- The SDK and CLI build on Windows.
+
 ### Added
 
 - Mobile support: a collapsible menu in the dashboard, stacked issue and monitor lists, a docs menu on phones, and layouts that never scroll sideways.
@@ -21,6 +27,6 @@ All notable changes to Faultline. The format follows [Keep a Changelog](https://
 - Public status pages with 90-day uptime bars, notices and a JSON feed.
 - Organizations with owners, admins and members, invite links, and read or read-write API tokens.
 - REST API described by `api/openapi.yaml`.
-- `faultline-sdk` 1.0.0 for Bun and Node.js 18+, with Discord helpers and webhook verification.
-- `faultline-cli` 1.0.0 with `run`, `ping`, `issues`, `resolve`, `mute`, `unresolve` and `monitors`.
+- `@vantedev/faultline-sdk` 1.0.0 for Bun and Node.js 18+, with Discord helpers and webhook verification.
+- `@vantedev/faultline-cli` 1.0.0 with `run`, `ping`, `issues`, `resolve`, `mute`, `unresolve` and `monitors`.
 - Docker Compose deployment with Caddy, and a demo seed.

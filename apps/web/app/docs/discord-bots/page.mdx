@@ -10,7 +10,7 @@ Call `init` once per process, with a `bot` tag so every event says where it came
 
 ```ts
 // apps/mainframe/src/main.ts
-import { init } from "faultline-sdk";
+import { init } from "@vantedev/faultline-sdk";
 
 export const faultline = init({
   dsn: process.env.FAULTLINE_DSN,
@@ -24,10 +24,10 @@ One DSN for all the bots is usually right: issues from the same shared package t
 
 ## Wrap the command router
 
-The helpers in `faultline-sdk/discord` turn discord.js objects into capture context. They only read fields, so they work with any library that has the same shape.
+The helpers in `@vantedev/faultline-sdk/discord` turn discord.js objects into capture context. They only read fields, so they work with any library that has the same shape.
 
 ```ts
-import { interactionContext, messageContext } from "faultline-sdk/discord";
+import { interactionContext, messageContext } from "@vantedev/faultline-sdk/discord";
 
 // Slash commands, buttons, select menus and modals
 client.on("interactionCreate", async (interaction) => {
@@ -90,7 +90,7 @@ A Discord webhook channel is the quickest path: alerts arrive as embeds with the
 For buttons, point a **signed webhook** at your bot's API instead. Verify the signature, post the alert as a message with **Resolve** and **Mute** buttons, and call the REST API when a staff member presses one:
 
 ```ts
-import { verifyWebhook } from "faultline-sdk/webhooks";
+import { verifyWebhook } from "@vantedev/faultline-sdk/webhooks";
 
 app.post("/faultline", async (req) => {
   const body = await req.text();

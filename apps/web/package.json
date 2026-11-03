@@ -21,7 +21,7 @@
     "better-auth": "1.7.14",
     "clsx": "2.1.1",
     "drizzle-orm": "0.45.4",
-    "faultline-sdk": "workspace:*",
+    "@vantedev/faultline-sdk": "workspace:*",
     "geist": "1.8.2",
     "lucide-react": "1.64.0",
     "next": "16.4.3",

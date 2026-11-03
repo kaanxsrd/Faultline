@@ -1,5 +1,5 @@
 {
-  "name": "faultline-sdk",
+  "name": "@vantedev/faultline-sdk",
   "version": "1.0.0",
   "description": "Error tracking and heartbeat monitoring for Bun and Node.js, with helpers for Discord bots.",
   "license": "GPL-3.0-only",

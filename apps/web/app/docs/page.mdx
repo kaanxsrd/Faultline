@@ -19,11 +19,11 @@ The DSN carries an ingest-only key. It can send events and heartbeat pings, and 
 ## 2. Send an error
 
 ```sh
-bun add faultline-sdk     # or: npm install faultline-sdk
+bun add @vantedev/faultline-sdk     # or: npm install @vantedev/faultline-sdk
 ```
 
 ```ts
-import { init } from "faultline-sdk";
+import { init } from "@vantedev/faultline-sdk";
 
 const faultline = init({
   dsn: process.env.FAULTLINE_DSN,

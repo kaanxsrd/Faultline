@@ -1,6 +1,6 @@
 name: Publish packages
 
-# Tag sdk-v1.2.3 or cli-v1.2.3 to publish faultline-sdk or faultline-cli to npm.
+# Tag sdk-v1.2.3 or cli-v1.2.3 to publish @vantedev/faultline-sdk or @vantedev/faultline-cli to npm.
 on:
   push:
     tags: ["sdk-v*", "cli-v*"]

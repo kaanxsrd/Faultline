@@ -18,8 +18,8 @@
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Drizzle-4169e1?style=flat-square&logo=postgresql&logoColor=white)](https://orm.drizzle.team)
 [![Tailwind CSS 4](https://img.shields.io/badge/Tailwind-4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 <br>
-[![SDK](https://img.shields.io/badge/SDK-faultline--sdk-cb3837?style=flat-square&logo=npm&logoColor=white)](packages/sdk/README.md)
-[![CLI](https://img.shields.io/badge/CLI-faultline--cli-cb3837?style=flat-square&logo=npm&logoColor=white)](cli/README.md)
+[![SDK](https://img.shields.io/badge/SDK-%40vantedev%2Ffaultline--sdk-cb3837?style=flat-square&logo=npm&logoColor=white)](packages/sdk/README.md)
+[![CLI](https://img.shields.io/badge/CLI-%40vantedev%2Ffaultline--cli-cb3837?style=flat-square&logo=npm&logoColor=white)](cli/README.md)
 [![Discord ready](https://img.shields.io/badge/Discord-alerts_%26_helpers-5865f2?style=flat-square&logo=discord&logoColor=white)](https://faultline.vante.app/docs/discord-bots)
 [![Standard Webhooks](https://img.shields.io/badge/webhooks-signed-e5532d?style=flat-square&logo=webauthn&logoColor=white)](https://www.standardwebhooks.com)
 [![OpenAPI](https://img.shields.io/badge/API-OpenAPI_3.0-6ba539?style=flat-square&logo=openapiinitiative&logoColor=white)](api/openapi.yaml)
@@ -155,12 +155,12 @@ Next.js, a Bun worker and PostgreSQL. No Redis, no queue to babysit: the worker 
 Create a project at **[faultline.vante.app](https://faultline.vante.app)** and copy its DSN. Then, in your bot:
 
 ```sh
-bun add faultline-sdk
+bun add @vantedev/faultline-sdk
 ```
 
 ```ts
-import { init } from "faultline-sdk";
-import { interactionContext } from "faultline-sdk/discord";
+import { init } from "@vantedev/faultline-sdk";
+import { interactionContext } from "@vantedev/faultline-sdk/discord";
 
 const faultline = init({
   dsn: process.env.FAULTLINE_DSN,
@@ -183,7 +183,7 @@ await faultline.monitor("giveaway-sweep", () => endExpiredGiveaways());
 Uncaught exceptions and unhandled rejections are reported from the moment `init` runs. For jobs outside your app, wrap the command:
 
 ```sh
-npm install -g faultline-cli
+npm install -g @vantedev/faultline-cli
 faultline run model-training -- bun run train:model
 ```
 
@@ -191,10 +191,10 @@ faultline run model-training -- bun run train:model
 
 ## Install
 
-| Package                                   | Command                        | What                                                                    |
-| ----------------------------------------- | ------------------------------ | ----------------------------------------------------------------------- |
-| [`faultline-sdk`](packages/sdk/README.md) | `bun add faultline-sdk`        | Errors, context, breadcrumbs and heartbeats for Bun and Node.js 18+     |
-| [`faultline-cli`](cli/README.md)          | `npm install -g faultline-cli` | `run` and `ping` for cron jobs; `issues`, `resolve`, `mute`, `monitors` |
+| Package                                             | Command                                  | What                                                                    |
+| --------------------------------------------------- | ---------------------------------------- | ----------------------------------------------------------------------- |
+| [`@vantedev/faultline-sdk`](packages/sdk/README.md) | `bun add @vantedev/faultline-sdk`        | Errors, context, breadcrumbs and heartbeats for Bun and Node.js 18+     |
+| [`@vantedev/faultline-cli`](cli/README.md)          | `npm install -g @vantedev/faultline-cli` | `run` and `ping` for cron jobs; `issues`, `resolve`, `mute`, `monitors` |
 
 Both have no runtime dependencies. Anything that can send HTTP can use Faultline without them: `POST /api/v1/ingest` for events, `curl https://…/hb/<token>` for heartbeats.
 
@@ -212,7 +212,7 @@ Both have no runtime dependencies. Anything that can send HTTP can use Faultline
 
 ```mermaid
 flowchart LR
-  sdk([faultline-sdk]) -->|POST /api/v1/ingest| web
+  sdk([@vantedev/faultline-sdk]) -->|POST /api/v1/ingest| web
   cli([faultline run]) -->|/hb/…| web
   curl([curl, uptime tools]) -->|/hb/…| web
   browser([Dashboard, status page]) --> web
@@ -285,10 +285,10 @@ The seed loads a fleet of Discord bots with issues, monitors, incidents, alerts 
 ```text
 apps/web          Next.js: marketing site, docs, auth, dashboard, ingest, heartbeats, REST API, status pages
 services/worker   Bun: missed heartbeats, alert delivery, mute expiry, retention
-packages/sdk      faultline-sdk: the client library (npm)
+packages/sdk      @vantedev/faultline-sdk: the client library (npm)
 packages/core     Grouping, cron schedules, alert payloads and webhook signing
 packages/db       Drizzle schema, migrations, seed, and the ingest/heartbeat/delivery operations
-cli               faultline-cli: run, ping, issues, resolve, mute, monitors (npm)
+cli               @vantedev/faultline-cli: run, ping, issues, resolve, mute, monitors (npm)
 api/openapi.yaml  The REST API contract
 deploy            Caddyfile and the production environment template
 scripts           README image generation

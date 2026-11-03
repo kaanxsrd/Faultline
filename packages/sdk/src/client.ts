@@ -3,7 +3,7 @@ import { toException } from "./stack";
 import { Transport } from "./transport";
 import type { Breadcrumb, CaptureContext, EventPayload, EventUser, Level } from "./types";
 
-export const SDK_NAME = "faultline-sdk";
+export const SDK_NAME = "@vantedev/faultline-sdk";
 export const SDK_VERSION = "1.0.0";
 
 export interface FaultlineOptions {

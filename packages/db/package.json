@@ -18,7 +18,7 @@
   "dependencies": {
     "@faultline/core": "workspace:*",
     "drizzle-orm": "0.45.4",
-    "faultline-sdk": "workspace:*",
+    "@vantedev/faultline-sdk": "workspace:*",
     "postgres": "3.4.9"
   },
   "devDependencies": {

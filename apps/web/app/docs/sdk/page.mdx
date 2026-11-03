@@ -2,10 +2,10 @@ export const metadata = { title: "SDK reference" };
 
 # SDK reference
 
-`faultline-sdk` runs on Bun and Node.js 18+, has no dependencies, and never throws into your code: a reporting failure is logged (with `debug: true`) and dropped.
+`@vantedev/faultline-sdk` runs on Bun and Node.js 18+, has no dependencies, and never throws into your code: a reporting failure is logged (with `debug: true`) and dropped.
 
 ```sh
-bun add faultline-sdk
+bun add @vantedev/faultline-sdk
 ```
 
 ## init(options)
@@ -87,11 +87,11 @@ Events are batched and sent within a second. Call `flush` before a deliberate `p
 
 ## Discord helpers
 
-`faultline-sdk/discord` exports `interactionContext(interaction, extra?)` and `messageContext(message, command?, extra?)`. See [Discord bots](/docs/discord-bots).
+`@vantedev/faultline-sdk/discord` exports `interactionContext(interaction, extra?)` and `messageContext(message, command?, extra?)`. See [Discord bots](/docs/discord-bots).
 
 ## Webhook verification
 
-`faultline-sdk/webhooks` exports `verifyWebhook(secret, headers, body)` for receiving [signed alerts](/docs/alerts#signed-webhooks).
+`@vantedev/faultline-sdk/webhooks` exports `verifyWebhook(secret, headers, body)` for receiving [signed alerts](/docs/alerts#signed-webhooks).
 
 ## The wire format
 

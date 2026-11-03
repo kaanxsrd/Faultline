@@ -1,5 +1,5 @@
 {
-  "name": "faultline-cli",
+  "name": "@vantedev/faultline-cli",
   "version": "1.0.0",
   "description": "Wrap cron jobs with heartbeats and triage Faultline issues from your terminal.",
   "license": "GPL-3.0-only",

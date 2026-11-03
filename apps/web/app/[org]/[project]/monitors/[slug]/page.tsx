@@ -191,7 +191,7 @@ export default async function MonitorPage({ params }: { params: Params }) {
               <CodeBlock title="cron" code={`0 3 * * 1  faultline run ${url} -- ./train.sh`} />
               <CodeBlock title="curl" code={`curl -fsS -m 10 --retry 3 ${url}`} />
               <CodeBlock
-                title="faultline-sdk"
+                title="@vantedev/faultline-sdk"
                 code={`await faultline.monitor("${m.slug}", async () => {\n  await runJob();\n});`}
               />
             </CardBody>

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { EventPayload } from "faultline-sdk";
+import type { EventPayload } from "@vantedev/faultline-sdk";
 import { discordPayload, signWebhook, verifyWebhook, webhookPayload } from "./alerts";
 import { describeCron, nextRun, parseCron } from "./cron";
 import { eventSchema } from "./event-schema";

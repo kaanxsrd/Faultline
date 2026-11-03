@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** Validates what arrives at `POST /api/v1/ingest`. Mirrors `EventPayload` in faultline-sdk. */
+/** Validates what arrives at `POST /api/v1/ingest`. Mirrors `EventPayload` in @vantedev/faultline-sdk. */
 
 const level = z.enum(["fatal", "error", "warning", "info"]);
 

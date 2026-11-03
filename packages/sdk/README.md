@@ -1,15 +1,15 @@
-# faultline-sdk
+# @vantedev/faultline-sdk
 
 Error tracking and heartbeat monitoring for Bun and Node.js 18+, with helpers for Discord bots. No dependencies, and it never throws into your code.
 
 ```sh
-bun add faultline-sdk     # or npm install faultline-sdk
+bun add @vantedev/faultline-sdk     # or npm install @vantedev/faultline-sdk
 ```
 
 ## Errors
 
 ```ts
-import { init } from "faultline-sdk";
+import { init } from "@vantedev/faultline-sdk";
 
 const faultline = init({
   dsn: process.env.FAULTLINE_DSN, // https://flp_…@faultline.vante.app
@@ -29,7 +29,7 @@ From `init` on, uncaught exceptions and unhandled rejections are reported too. W
 ## Discord
 
 ```ts
-import { interactionContext, messageContext } from "faultline-sdk/discord";
+import { interactionContext, messageContext } from "@vantedev/faultline-sdk/discord";
 
 faultline.capture(err, interactionContext(interaction)); // guild, channel, command + subcommand, user
 faultline.capture(err, messageContext(message, "ban")); // for prefix commands
@@ -48,7 +48,7 @@ await faultline.heartbeat("nightly-backup");
 ## Verifying signed alerts
 
 ```ts
-import { verifyWebhook } from "faultline-sdk/webhooks";
+import { verifyWebhook } from "@vantedev/faultline-sdk/webhooks";
 
 const ok = await verifyWebhook(
   secret,

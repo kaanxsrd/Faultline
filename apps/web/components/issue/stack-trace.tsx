@@ -1,4 +1,4 @@
-import type { ExceptionInfo, Frame } from "faultline-sdk";
+import type { ExceptionInfo, Frame } from "@vantedev/faultline-sdk";
 import { cn } from "@/lib/utils";
 
 /** Innermost frame first, like a terminal; library frames fold into one row. */

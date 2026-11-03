@@ -8,7 +8,7 @@ You will get an answer within three days. Once a fix is ready we publish it, cre
 
 ## Scope
 
-In scope: the web app, the worker, the REST API, ingest and heartbeat endpoints, `faultline-sdk` and `faultline-cli`.
+In scope: the web app, the worker, the REST API, ingest and heartbeat endpoints, `@vantedev/faultline-sdk` and `@vantedev/faultline-cli`.
 
 Things that are by design:
 

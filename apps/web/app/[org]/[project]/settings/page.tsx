@@ -47,13 +47,13 @@ export default async function ProjectSettings({
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <CodeBlock
                 title="install"
-                code={"bun add faultline-sdk\n# or: npm install faultline-sdk"}
+                code={"bun add @vantedev/faultline-sdk\n# or: npm install @vantedev/faultline-sdk"}
               />
               <CodeBlock title=".env" code={`FAULTLINE_DSN=${dsn}`} />
             </div>
             <CodeBlock
               title="index.ts"
-              code={`import { init } from "faultline-sdk";
+              code={`import { init } from "@vantedev/faultline-sdk";
 
 const faultline = init({
   dsn: process.env.FAULTLINE_DSN,

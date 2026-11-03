@@ -1,4 +1,4 @@
-import type { EventPayload, Frame } from "faultline-sdk";
+import type { EventPayload, Frame } from "@vantedev/faultline-sdk";
 
 /**
  * Grouping. Two events belong to the same issue when they have the same

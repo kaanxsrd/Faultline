@@ -1,9 +1,9 @@
-# faultline-cli
+# @vantedev/faultline-cli
 
 Wrap cron jobs with heartbeats and triage [Faultline](https://faultline.vante.app) issues from your terminal. Node.js 18+ or Bun, no dependencies.
 
 ```sh
-npm install -g faultline-cli
+npm install -g @vantedev/faultline-cli
 ```
 
 ## Watch a job

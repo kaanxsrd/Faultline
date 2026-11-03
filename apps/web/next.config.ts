@@ -13,7 +13,7 @@ const config: NextConfig = {
   outputFileTracingRoot: path.resolve(process.cwd(), "../.."),
   poweredByHeader: false,
   // Workspace packages ship TypeScript sources.
-  transpilePackages: ["@faultline/core", "@faultline/db", "faultline-sdk"],
+  transpilePackages: ["@faultline/core", "@faultline/db", "@vantedev/faultline-sdk"],
   reactStrictMode: true,
   // Docs are MDX files under app/docs.
   pageExtensions: ["ts", "tsx", "mdx"],

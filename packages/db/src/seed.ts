@@ -323,7 +323,7 @@ function eventsFor(spec: IssueSpec) {
       environment: "production",
       server: `vds-1/${spec.bot}`,
       runtime: { name: "bun", version: "1.4.4" },
-      sdk: { name: "faultline-sdk", version: "1.0.0" },
+      sdk: { name: "@vantedev/faultline-sdk", version: "1.0.0" },
     };
     if (!spec.noUser) event.user = { id: u.id, name: u.name };
     if (spec.message) event.message = spec.message;

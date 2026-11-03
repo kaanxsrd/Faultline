@@ -61,7 +61,7 @@ Monitor alerts carry `monitor` instead of `issue`, with `slug`, `name`, `schedul
 The signature is `v1,` followed by the base64 HMAC-SHA256 of `id.timestamp.body`, keyed with the base64 part of the channel's `whsec_…` secret. The SDK has a helper:
 
 ```ts
-import { verifyWebhook } from "faultline-sdk/webhooks";
+import { verifyWebhook } from "@vantedev/faultline-sdk/webhooks";
 
 const ok = await verifyWebhook(secret, {
   id: req.headers.get("webhook-id")!,

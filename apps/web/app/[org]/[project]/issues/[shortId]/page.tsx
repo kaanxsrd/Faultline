@@ -1,7 +1,7 @@
 import { event, issue } from "@faultline/db";
 import { shortId as makeShortId } from "@faultline/db/ops";
+import type { EventPayload } from "@vantedev/faultline-sdk";
 import { and, desc, eq } from "drizzle-orm";
-import type { EventPayload } from "faultline-sdk";
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";

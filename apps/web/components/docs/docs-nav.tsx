@@ -70,3 +70,23 @@ export function DocsPager() {
     </div>
   );
 }
+
+/** Phones: the same navigation behind a toggle above the article. */
+export function MobileDocsNav() {
+  const pathname = usePathname();
+  const current = DOCS_NAV.flatMap((g) => g.items).find((x) => x.href === pathname);
+  return (
+    <details key={pathname} className="group bg-card rounded-lg border md:hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-2.5 text-sm">
+        <span>
+          <span className="text-muted-foreground">Docs / </span>
+          <span className="font-medium">{current?.title ?? "Contents"}</span>
+        </span>
+        <span className="text-muted-foreground transition-transform group-open:rotate-180">▾</span>
+      </summary>
+      <div className="border-t px-1 py-3">
+        <DocsNav />
+      </div>
+    </details>
+  );
+}

@@ -170,6 +170,35 @@ console.log("Status page");
   await ctx.close();
 }
 
+console.log("Phones");
+{
+  // Screens at phone size, then framed side by side.
+  const dir = path.join(TMP, "tpl");
+  await mkdir(dir, { recursive: true });
+  const ctx = await browser.newContext({
+    viewport: { width: 366, height: 820 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+    colorScheme: "dark",
+    reducedMotion: "reduce",
+  });
+  await ctx.addInitScript(() => localStorage.setItem("theme", "dark"));
+  const page = await ctx.newPage();
+  await signIn(page);
+  for (const [url, name] of [
+    ["/vante/bots/issues", "phone-issues"],
+    ["/vante/bots/monitors/model-training", "phone-monitor"],
+    ["/status/vante", "phone-status"],
+  ] as const) {
+    await page.goto(`${BASE}${url}`, { waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: path.join(dir, `${name}.png`) });
+  }
+  await ctx.close();
+  await template("phones.html", "dark", "screenshot-mobile", { width: 1600, height: 980 });
+}
+
 await browser.close();
 await rm(TMP, { recursive: true, force: true });
 console.log("Done.");

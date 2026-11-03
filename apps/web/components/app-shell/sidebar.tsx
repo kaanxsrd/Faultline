@@ -69,12 +69,17 @@ function NavLink({
 }
 
 export function Sidebar(props: SidebarProps) {
+  // Keyed on the path so the phone menu closes after each navigation.
+  const pathname = usePathname();
   return (
     <>
       <aside className="bg-card/40 hidden h-full w-60 shrink-0 flex-col border-r md:flex">
         <SidebarContent {...props} />
       </aside>
-      <details className="bg-background group fixed inset-x-0 top-0 z-40 border-b md:hidden">
+      <details
+        key={pathname}
+        className="bg-background group fixed inset-x-0 top-0 z-40 border-b shadow-sm md:hidden"
+      >
         <summary className="flex h-12 cursor-pointer list-none items-center justify-between px-4">
           <Logo />
           <span className="text-muted-foreground text-sm group-open:hidden">Menu</span>

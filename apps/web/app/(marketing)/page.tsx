@@ -94,7 +94,7 @@ export default function Home() {
     <>
       <section className="relative overflow-hidden">
         <div className="bg-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_70%)]" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 pt-20 pb-24 lg:grid-cols-[1.05fr_1fr]">
+        <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 px-5 pt-14 pb-20 sm:pt-20 sm:pb-24 lg:grid-cols-[1.05fr_1fr]">
           <div>
             <Link
               href="/docs/discord-bots"
@@ -104,7 +104,7 @@ export default function Home() {
               Made for Discord bots and background jobs
               <ArrowRight className="size-3" />
             </Link>
-            <h1 className="text-gradient text-5xl font-semibold tracking-tighter text-balance sm:text-6xl">
+            <h1 className="text-gradient text-[2.6rem] leading-[1.05] font-semibold tracking-tighter text-balance sm:text-6xl">
               Catch every error. Miss no cron.
             </h1>
             <p className="text-muted-foreground mt-6 max-w-xl text-lg leading-relaxed text-pretty">
@@ -137,7 +137,7 @@ export default function Home() {
               Faultline catches both.
             </p>
           </div>
-          <div className="bg-border grid gap-px overflow-hidden rounded-2xl border sm:grid-cols-2 lg:grid-cols-3">
+          <div className="bg-border grid grid-cols-1 gap-px overflow-hidden rounded-2xl border sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((f) => (
               <div key={f.title} className="bg-background p-6">
                 <div className="bg-primary/10 text-primary mb-4 flex size-9 items-center justify-center rounded-lg">
@@ -152,7 +152,7 @@ export default function Home() {
       </section>
 
       <section className="bg-muted/30 border-t">
-        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 lg:grid-cols-2">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-5 py-20 lg:grid-cols-2">
           <div>
             <span className="text-primary font-mono text-xs font-medium">01 · ERRORS</span>
             <h2 className="mt-2 text-2xl font-semibold tracking-tight">Three lines in your bot</h2>

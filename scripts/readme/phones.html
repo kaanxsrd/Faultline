@@ -1,0 +1,18 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+  body { width: 1600px; height: 980px; overflow: hidden; }
+  .stage { height: 100%; display: flex; align-items: center; justify-content: center; gap: 70px; position: relative; }
+  .glow { position: absolute; width: 900px; height: 500px; background: var(--primary); opacity: .12; filter: blur(120px); border-radius: 50%; }
+  .phone { position: relative; width: 390px; height: 844px; border-radius: 54px; padding: 12px; background: #0a0a0b; box-shadow: 0 40px 80px -30px rgba(0,0,0,.45), inset 0 0 0 2px #2a2a2e; }
+  .phone:nth-child(3) { transform: translateY(-28px); }
+  .screen { width: 100%; height: 100%; border-radius: 42px; overflow: hidden; background: var(--bg); }
+  .screen img { width: 100%; display: block; }
+  .notch { position: absolute; top: 22px; left: 50%; transform: translateX(-50%); width: 110px; height: 30px; border-radius: 20px; background: #0a0a0b; z-index: 2; }
+</style></head>
+<body class="THEME"><div class="stage grid-bg">
+  <div class="glow"></div>
+  <div class="phone"><div class="notch"></div><div class="screen"><img src="phone-issues.png"></div></div>
+  <div class="phone"><div class="notch"></div><div class="screen"><img src="phone-monitor.png"></div></div>
+  <div class="phone"><div class="notch"></div><div class="screen"><img src="phone-status.png"></div></div>
+</div></body></html>

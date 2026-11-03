@@ -14,6 +14,16 @@ bun run check
 
 That runs Biome (lint and format), TypeScript in every package and all tests. The database tests in `packages/db/src/ops` run when `TEST_DATABASE_URL` points at a migrated database other than your development one (they move clocks forward and would mark your demo monitors down); CI always runs them.
 
+End-to-end tests run against a running instance with the demo data:
+
+```sh
+bun run db:seed && bun run build
+bun run --cwd apps/web start   # in another terminal
+bun run test:e2e
+```
+
+They walk a new account through onboarding, errors, monitors, alerts, tokens and a status page, and check that every page fits a phone screen without sideways scrolling.
+
 ## Conventions
 
 - **TypeScript strict**, no `any`, no non-null assertions outside tests and the seed.

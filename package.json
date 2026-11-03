@@ -29,7 +29,8 @@
     "db:migrate": "bun --env-file=.env packages/db/src/migrate.ts",
     "db:seed": "bun --env-file=.env packages/db/src/seed.ts",
     "db:studio": "bun run --cwd packages/db db:studio",
-    "readme:images": "bun scripts/readme-images.ts"
+    "readme:images": "bun scripts/readme-images.ts",
+    "test:e2e": "bun run --cwd apps/web test:e2e"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.4",

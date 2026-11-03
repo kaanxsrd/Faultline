@@ -146,6 +146,10 @@ Next.js, a Bun worker and PostgreSQL. No Redis, no queue to babysit: the worker 
   </tr>
 </table>
 
+<img alt="Faultline on a phone: the issue list, a failed monitor and the public status page" src="docs/assets/screenshot-mobile.webp" width="100%">
+
+<p align="center"><sub>Works on a phone too, for when the alert lands at 3 a.m.</sub></p>
+
 ## Quick start
 
 Create a project at **[faultline.vante.app](https://faultline.vante.app)** and copy its DSN. Then, in your bot:
@@ -257,18 +261,19 @@ The seed loads a fleet of Discord bots with issues, monitors, incidents, alerts 
 
 <br>
 
-| Command                 | What it does                                                    |
-| ----------------------- | --------------------------------------------------------------- |
-| `bun run dev`           | Web app and worker with hot reload                              |
-| `bun run check`         | Biome, TypeScript in every package, and all tests               |
-| `bun run test`          | Unit tests, plus database tests when `TEST_DATABASE_URL` is set |
-| `bun run build`         | Builds the SDK, the CLI and the web app                         |
-| `bun run check:fix`     | Applies Biome fixes                                             |
-| `bun run db:migrate`    | Applies migrations                                              |
-| `bun run db:seed`       | Loads the demo data (safe to re-run)                            |
-| `bun run db:generate`   | Generates a migration from schema changes                       |
-| `bun run db:studio`     | Opens Drizzle Studio                                            |
-| `bun run readme:images` | Regenerates the images in `docs/assets` from a seeded instance  |
+| Command                 | What it does                                                        |
+| ----------------------- | ------------------------------------------------------------------- |
+| `bun run dev`           | Web app and worker with hot reload                                  |
+| `bun run check`         | Biome, TypeScript in every package, and all tests                   |
+| `bun run test`          | Unit tests, plus database tests when `TEST_DATABASE_URL` is set     |
+| `bun run test:e2e`      | Playwright: the full flow on desktop, and every page at phone width |
+| `bun run build`         | Builds the SDK, the CLI and the web app                             |
+| `bun run check:fix`     | Applies Biome fixes                                                 |
+| `bun run db:migrate`    | Applies migrations                                                  |
+| `bun run db:seed`       | Loads the demo data (safe to re-run)                                |
+| `bun run db:generate`   | Generates a migration from schema changes                           |
+| `bun run db:studio`     | Opens Drizzle Studio                                                |
+| `bun run readme:images` | Regenerates the images in `docs/assets` from a seeded instance      |
 
 </details>
 

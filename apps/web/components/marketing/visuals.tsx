@@ -91,7 +91,7 @@ export function AlertCard({
 
 export function HeroVisual() {
   return (
-    <div className="relative mx-auto w-full max-w-xl">
+    <div className="relative mx-auto w-full max-w-xl min-w-0 px-2 sm:px-0">
       <div className="bg-primary/25 dark:bg-primary/15 absolute -inset-10 -z-10 rounded-full blur-3xl" />
       <TerminalVisual />
       <AlertCard
@@ -105,7 +105,7 @@ export function HeroVisual() {
             error: release upload failed: 502 Bad Gateway
           </code>,
         ]}
-        className="relative -mt-1 ml-auto w-[88%] sm:-mr-6"
+        className="relative -mt-1 ml-auto w-[94%] sm:w-[88%] lg:-mr-6"
       />
       <AlertCard
         tone="primary"
@@ -117,7 +117,7 @@ export function HeroVisual() {
           </code>,
           "bot mainframe · command promote · 37 events",
         ]}
-        className="relative -mt-3 mr-auto w-[88%] sm:-ml-6"
+        className="relative -mt-3 mr-auto w-[94%] sm:w-[88%] lg:-ml-6"
       />
     </div>
   );

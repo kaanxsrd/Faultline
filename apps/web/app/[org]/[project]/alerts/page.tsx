@@ -70,7 +70,10 @@ export default async function Alerts({
         {channels.length ? (
           <ul className="divide-y">
             {channels.map((c) => (
-              <li key={c.id} className="flex flex-wrap items-center gap-4 px-5 py-4">
+              <li
+                key={c.id}
+                className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:gap-4"
+              >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className="font-medium">{c.name}</span>

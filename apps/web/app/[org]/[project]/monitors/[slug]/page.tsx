@@ -69,7 +69,7 @@ export default async function MonitorPage({ params }: { params: Params }) {
       >
         <ArrowLeft className="size-3.5" /> Monitors
       </Link>
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+      <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
         <div>
           <div className="flex items-center gap-3">
             <StatusDot status={dot} pulse={m.status === "down"} className="size-2.5" />
@@ -94,7 +94,7 @@ export default async function MonitorPage({ params }: { params: Params }) {
         />
       </div>
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {[
           ["Last ping", timeAgo(m.lastPingAt)],
           ["Next expected", m.status === "paused" ? "paused" : expected ? timeAgo(expected) : "–"],

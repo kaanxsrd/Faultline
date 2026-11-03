@@ -98,7 +98,7 @@ export default async function Overview({ params }: { params: Promise<{ org: stri
         description="Everything that broke, or did not run, across your projects."
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {stats.map((s) => (
           <Card key={s.label} className="px-5 py-4">
             <div className="text-muted-foreground flex items-center justify-between text-xs font-medium">
@@ -113,7 +113,7 @@ export default async function Overview({ params }: { params: Promise<{ org: stri
         ))}
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-5">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-5">
         <Card className="lg:col-span-3">
           <CardHeader title="Event volume" description="All projects, last 48 hours" />
           <CardBody>
@@ -173,7 +173,7 @@ export default async function Overview({ params }: { params: Promise<{ org: stri
       </div>
 
       <h2 className="mt-8 mb-3 text-sm font-semibold">Projects</h2>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {projects.map((p) => {
           const ms = monitors.filter((m) => m.projectId === p.id);
           const pd = ms.filter((m) => m.status === "down").length;

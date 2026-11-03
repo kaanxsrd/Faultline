@@ -79,7 +79,7 @@ export default async function Issues({
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div className="bg-muted/60 flex rounded-lg border p-0.5">
+        <div className="bg-muted/60 flex max-w-full overflow-x-auto rounded-lg border p-0.5">
           {STATUSES.map((s) => (
             <Link
               key={s}
@@ -121,7 +121,7 @@ export default async function Issues({
         </div>
       </div>
 
-      <Card className="overflow-x-auto">
+      <Card className="overflow-hidden">
         {rows.length === 0 ? (
           <EmptyState
             icon={Bug}
@@ -149,13 +149,13 @@ export default async function Issues({
           </EmptyState>
         ) : (
           <>
-            <div className="text-muted-foreground grid min-w-[46rem] grid-cols-[1fr_7rem_5rem_6rem] gap-4 border-b px-5 py-2 text-xs font-medium">
+            <div className="text-muted-foreground hidden grid-cols-[1fr_7rem_5rem_6rem] gap-4 border-b px-5 py-2 text-xs font-medium sm:grid">
               <span>Issue</span>
               <span>24 hours</span>
               <span className="text-right">Events</span>
               <span className="text-right">Last seen</span>
             </div>
-            <ul className="min-w-[46rem] divide-y">
+            <ul className="divide-y">
               {rows.map((i) => {
                 const sid = shortId(project.shortPrefix, i.shortNumber);
                 const tags = i.lastTags;
@@ -163,7 +163,7 @@ export default async function Issues({
                   <li key={i.id}>
                     <Link
                       href={`${base}/${sid}`}
-                      className="hover:bg-accent/40 relative grid min-w-[46rem] grid-cols-[1fr_7rem_5rem_6rem] items-center gap-4 px-5 py-3.5"
+                      className="hover:bg-accent/40 relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3.5 sm:grid-cols-[minmax(0,1fr)_7rem_5rem_6rem] sm:gap-4 sm:px-5"
                     >
                       <span
                         className={cn(
@@ -172,7 +172,7 @@ export default async function Issues({
                         )}
                       />
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2">
+                        <div className="flex min-w-0 items-center gap-2">
                           <span className="truncate font-medium">
                             <span className="text-foreground">{i.title.split(":")[0]}</span>
                             {i.title.includes(":") && (
@@ -192,16 +192,23 @@ export default async function Issues({
                         </div>
                         <div className="text-muted-foreground mt-1 flex items-center gap-2 text-xs">
                           <span className="shrink-0 font-mono whitespace-nowrap">{sid}</span>
-                          {i.culprit && <span className="truncate font-mono">{i.culprit}</span>}
+                          {i.culprit && (
+                            <span className="hidden truncate font-mono sm:inline">{i.culprit}</span>
+                          )}
+                          <span className="whitespace-nowrap sm:hidden">{timeAgo(i.lastSeen)}</span>
                           {tags.bot && <Badge tone="outline">bot: {tags.bot}</Badge>}
-                          {tags.command && <Badge tone="outline">{tags.command}</Badge>}
+                          {tags.command && (
+                            <Badge tone="outline" className="hidden sm:inline-flex">
+                              {tags.command}
+                            </Badge>
+                          )}
                         </div>
                       </div>
-                      <Sparkline values={sparks.get(i.id) ?? []} />
+                      <Sparkline values={sparks.get(i.id) ?? []} className="hidden sm:block" />
                       <span className="text-right font-mono text-sm tabular-nums">
                         {compact(i.count)}
                       </span>
-                      <span className="text-muted-foreground text-right text-xs">
+                      <span className="text-muted-foreground hidden text-right text-xs sm:block">
                         {timeAgo(i.lastSeen)}
                         <span className="block text-[11px] opacity-70">
                           first {timeAgo(i.firstSeen)}

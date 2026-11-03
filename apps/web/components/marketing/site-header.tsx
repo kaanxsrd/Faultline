@@ -10,7 +10,7 @@ export async function SiteHeader() {
   const session = await getSession();
   return (
     <header className="bg-background/80 sticky top-0 z-30 border-b backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-5">
+      <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4 sm:px-5">
         <Link href="/">
           <Logo />
         </Link>
@@ -31,7 +31,13 @@ export async function SiteHeader() {
             GitHub
           </a>
         </nav>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-1 sm:gap-2">
+          <Link
+            href="/docs"
+            className="text-muted-foreground hover:text-foreground px-2 text-sm sm:hidden"
+          >
+            Docs
+          </Link>
           <ThemeToggle />
           {session ? (
             <Link href="/dashboard" className={buttonClass("default", "sm")}>

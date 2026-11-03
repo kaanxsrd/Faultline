@@ -2,6 +2,13 @@
 
 All notable changes to Faultline. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org).
 
+## [1.1.0] - 2026-11-03
+
+### Added
+
+- Mobile support: a collapsible menu in the dashboard, stacked issue and monitor lists, a docs menu on phones, and layouts that never scroll sideways.
+- Playwright end-to-end tests: a new account through onboarding, errors, monitors, alerts, tokens and a status page, plus phone-width checks on every page. They run in CI.
+
 ## [1.0.0] - 2026-11-03
 
 ### Added

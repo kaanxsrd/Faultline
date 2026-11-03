@@ -87,7 +87,7 @@ export default async function IssuePage({
         <ArrowLeft className="size-3.5" /> Issues
       </Link>
 
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+      <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
         <div className="min-w-0 flex-1">
           <div className="mb-2 flex flex-wrap items-center gap-2">
             <span className="text-muted-foreground font-mono text-sm">{sid}</span>
@@ -114,7 +114,9 @@ export default async function IssuePage({
               <Badge tone="late">Regressed {timeAgo(row.regressedAt)}</Badge>
             )}
           </div>
-          <h1 className="text-xl font-semibold tracking-tight break-words">{row.title}</h1>
+          <h1 className="text-lg font-semibold tracking-tight break-words sm:text-xl">
+            {row.title}
+          </h1>
           {row.culprit && (
             <p className="text-muted-foreground mt-1 font-mono text-sm">{row.culprit}</p>
           )}
@@ -122,7 +124,7 @@ export default async function IssuePage({
         <IssueActions org={orgSlug} project={projectSlug} issueId={row.id} status={row.status} />
       </div>
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {[
           ["Events", compact(row.count)],
           ["Users", tags.users ? compact(tags.users) : "–"],

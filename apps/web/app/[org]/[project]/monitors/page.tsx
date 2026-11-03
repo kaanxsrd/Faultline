@@ -59,7 +59,7 @@ export default async function Monitors({
           </Link>
         }
       />
-      <Card className="overflow-x-auto">
+      <Card className="overflow-hidden">
         {rows.length === 0 ? (
           <EmptyState
             icon={Activity}
@@ -76,14 +76,14 @@ export default async function Monitors({
           </EmptyState>
         ) : (
           <>
-            <div className="text-muted-foreground grid min-w-[46rem] grid-cols-[1.4fr_1.2fr_9rem_5rem_6rem] gap-4 border-b px-5 py-2 text-xs font-medium">
+            <div className="text-muted-foreground hidden grid-cols-[1.4fr_1.2fr_9rem_5rem_6rem] gap-4 border-b px-5 py-2 text-xs font-medium md:grid">
               <span>Monitor</span>
               <span>Schedule</span>
               <span>Last 30 runs</span>
               <span className="text-right">30d uptime</span>
               <span className="text-right">Last ping</span>
             </div>
-            <ul className="min-w-[46rem] divide-y">
+            <ul className="divide-y">
               {rows.map((m) => {
                 const list = pings.get(m.id) ?? [];
                 const up = uptime.get(m.id) ?? 1;
@@ -92,7 +92,7 @@ export default async function Monitors({
                   <li key={m.id}>
                     <Link
                       href={`${base}/${m.slug}`}
-                      className="hover:bg-accent/40 grid min-w-[46rem] grid-cols-[1.4fr_1.2fr_9rem_5rem_6rem] items-center gap-4 px-5 py-3.5"
+                      className="hover:bg-accent/40 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3.5 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1.2fr)_9rem_5rem_6rem] md:gap-4 md:px-5"
                     >
                       <div className="flex min-w-0 items-center gap-3">
                         <StatusDot status={dot} pulse={m.status === "down"} />
@@ -102,14 +102,21 @@ export default async function Monitors({
                             {m.status === "down" && <Badge tone="down">{m.downReason}</Badge>}
                             {m.status === "paused" && <Badge>paused</Badge>}
                             {m.status === "new" && <Badge tone="outline">waiting</Badge>}
-                            {m.isPublic && <Badge tone="outline">public</Badge>}
+                            {m.isPublic && (
+                              <Badge tone="outline" className="hidden sm:inline-flex">
+                                public
+                              </Badge>
+                            )}
                           </div>
-                          <div className="text-muted-foreground truncate font-mono text-xs">
+                          <div className="text-muted-foreground hidden truncate font-mono text-xs md:block">
                             {m.slug}
+                          </div>
+                          <div className="text-muted-foreground truncate text-xs md:hidden">
+                            {describeSchedule(toSchedule(m))} · {timeAgo(m.lastPingAt)}
                           </div>
                         </div>
                       </div>
-                      <div className="min-w-0 text-sm">
+                      <div className="hidden min-w-0 text-sm md:block">
                         <div className="truncate">{describeSchedule(toSchedule(m))}</div>
                         <div className="text-muted-foreground text-xs">
                           {formatDuration(m.graceSeconds)} grace
@@ -117,7 +124,7 @@ export default async function Monitors({
                             ` · ran ${formatDuration(m.lastDurationMs / 1000)}`}
                         </div>
                       </div>
-                      <div className="flex h-5 items-stretch gap-[2px]">
+                      <div className="hidden h-5 items-stretch gap-[2px] md:flex">
                         {Array.from({ length: 30 - list.length }, (_, i) => (
                           // biome-ignore lint/suspicious/noArrayIndexKey: padding slots.
                           <span key={`pad-${i}`} className="bg-muted w-1 rounded-[1px]" />
@@ -141,7 +148,7 @@ export default async function Monitors({
                       >
                         {formatUptime(up)}
                       </span>
-                      <span className="text-muted-foreground text-right text-xs">
+                      <span className="text-muted-foreground hidden text-right text-xs md:block">
                         {timeAgo(m.lastPingAt)}
                       </span>
                     </Link>

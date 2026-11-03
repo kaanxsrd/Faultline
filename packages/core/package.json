@@ -1,0 +1,24 @@
+{
+  "name": "@faultline/core",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Faultline domain logic shared by the web app and the worker: grouping, schedules, alerts.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./kinds": "./src/kinds.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "faultline-sdk": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.4",
+    "typescript": "6.0.3"
+  }
+}

@@ -1,6 +1,8 @@
 import type { MDXComponents } from "mdx/types";
 import Link from "next/link";
-import type { ComponentProps, ReactNode } from "react";
+import { type ComponentProps, isValidElement, type ReactNode } from "react";
+import { CodeBlock } from "@/components/code-block";
+import type { CodeLang } from "@/lib/highlight";
 import { cn } from "@/lib/utils";
 
 function heading(Tag: "h2" | "h3", className: string) {
@@ -45,6 +47,33 @@ function Anchor({ href = "", children, ...rest }: ComponentProps<"a">) {
   );
 }
 
+const MDX_LANGS: Record<string, CodeLang> = {
+  ts: "ts",
+  typescript: "ts",
+  tsx: "tsx",
+  js: "ts",
+  sh: "sh",
+  bash: "sh",
+  shell: "sh",
+  json: "json",
+  xml: "xml",
+  http: "http",
+  env: "dotenv",
+};
+
+/** Fenced code in the docs: the same highlighted panel as the rest of the site. */
+function DocsPre({ children }: { children?: ReactNode }) {
+  const code = isValidElement<{ className?: string; children?: ReactNode }>(children)
+    ? children
+    : null;
+  const raw =
+    typeof code?.props.children === "string"
+      ? code.props.children
+      : String(code?.props.children ?? "");
+  const lang = MDX_LANGS[code?.props.className?.replace("language-", "") ?? ""] ?? "text";
+  return <CodeBlock code={raw.replace(/\n$/, "")} lang={lang} className="my-6" />;
+}
+
 export function Callout({
   kind = "note",
   children,
@@ -86,18 +115,7 @@ export const docsComponents: MDXComponents = {
   ),
   hr: () => <hr className="my-10" />,
   strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
-  pre: ({ children }) => (
-    <div className="bg-code my-6 overflow-hidden rounded-xl border border-white/10">
-      <div aria-hidden className="flex gap-1.5 border-b border-white/10 px-4 py-2.5">
-        <span className="size-2.5 rounded-full bg-white/15" />
-        <span className="size-2.5 rounded-full bg-white/15" />
-        <span className="size-2.5 rounded-full bg-white/15" />
-      </div>
-      <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-6 text-zinc-200 [&>code]:border-0 [&>code]:bg-transparent [&>code]:p-0 [&>code]:[font-size:inherit] [&>code]:text-inherit">
-        {children}
-      </pre>
-    </div>
-  ),
+  pre: DocsPre,
   code: ({ children }) => (
     <code className="bg-muted text-foreground rounded-md border px-1.5 py-0.5 font-mono text-[0.85em]">
       {children}

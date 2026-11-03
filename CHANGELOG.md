@@ -12,6 +12,7 @@ All notable changes to Faultline. The format follows [Keep a Changelog](https://
 
 ### Added
 
+- Syntax highlighting in every code block (docs, dashboard and site) with a Faultline colour theme, language labels, terminal-style shell panels with `$` prompts, and a coloured hero terminal.
 - Mobile support: a collapsible menu in the dashboard, stacked issue and monitor lists, a docs menu on phones, and layouts that never scroll sideways.
 - Playwright end-to-end tests: a new account through onboarding, errors, monitors, alerts, tokens and a status page, plus phone-width checks on every page. They run in CI.
 

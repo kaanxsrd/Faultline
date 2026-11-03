@@ -84,9 +84,9 @@ client.on("interactionCreate", async (interaction) => {
 const HEARTBEATS = `// In a scheduled job: start and finish pings, failures captured.
 await faultline.monitor("giveaway-sweep", async () => {
   await endExpiredGiveaways();
-});
+});`;
 
-# Or around any command, from cron or launchd:
+const CRONTAB = `# Or around any command, from cron or launchd:
 0 3 * * 1  faultline run model-training -- bun run train:model`;
 
 export default function Home() {
@@ -172,7 +172,10 @@ export default function Home() {
               A monitor knows when a job should run. If it does not ping in time, reports a failure
               or never finishes, you hear about it in your staff channel.
             </p>
-            <CodeBlock title="jobs" code={HEARTBEATS} />
+            <div className="grid gap-4">
+              <CodeBlock title="mainframe/src/jobs.ts" code={HEARTBEATS} />
+              <CodeBlock title="crontab" lang="sh" code={CRONTAB} />
+            </div>
           </div>
         </div>
       </section>

@@ -1,0 +1,23 @@
+{
+  "name": "@faultline/worker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Faultline worker: missed heartbeats, alert delivery with retries, retention.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "bun --env-file=../../.env --watch src/main.ts",
+    "start": "bun src/main.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@faultline/core": "workspace:*",
+    "@faultline/db": "workspace:*",
+    "faultline-sdk": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.4",
+    "typescript": "6.0.3"
+  }
+}

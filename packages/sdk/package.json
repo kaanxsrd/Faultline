@@ -1,0 +1,64 @@
+{
+  "name": "faultline-sdk",
+  "version": "1.0.0",
+  "description": "Error tracking and heartbeat monitoring for Bun and Node.js, with helpers for Discord bots.",
+  "license": "MIT",
+  "type": "module",
+  "author": "Vante",
+  "homepage": "https://faultline.vante.app/docs/sdk",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kaanxsrd/faultline.git",
+    "directory": "packages/sdk"
+  },
+  "keywords": [
+    "error-tracking",
+    "monitoring",
+    "cron",
+    "heartbeat",
+    "discord",
+    "bun"
+  ],
+  "exports": {
+    ".": {
+      "bun": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./discord": {
+      "bun": "./src/discord.ts",
+      "types": "./dist/discord.d.ts",
+      "default": "./dist/discord.js"
+    },
+    "./stack": {
+      "bun": "./src/stack.ts",
+      "types": "./dist/stack.d.ts",
+      "default": "./dist/stack.js"
+    },
+    "./webhooks": {
+      "bun": "./src/webhooks.ts",
+      "types": "./dist/webhooks.d.ts",
+      "default": "./dist/webhooks.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "rm -rf dist && bun build src/index.ts src/discord.ts src/stack.ts src/webhooks.ts --outdir dist --target node --format esm --splitting && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "prepublishOnly": "bun run build"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.4",
+    "typescript": "6.0.3"
+  }
+}

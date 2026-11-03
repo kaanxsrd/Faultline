@@ -1,0 +1,57 @@
+@font-face {
+  font-family: Geist;
+  src: url("geist-sans.woff2") format("woff2");
+  font-weight: 100 900;
+}
+@font-face {
+  font-family: GeistMono;
+  src: url("geist-mono.woff2") format("woff2");
+  font-weight: 100 900;
+}
+:root {
+  --bg: #ffffff;
+  --fg: #18181b;
+  --muted: #71717a;
+  --card: #ffffff;
+  --border: #e4e4e7;
+  --primary: #dc4a26;
+  --primary-soft: rgba(220, 74, 38, 0.1);
+  --up: #16a34a;
+  --down: #dc2626;
+  --late: #d97706;
+  --grid: rgba(24, 24, 27, 0.06);
+  --code: #18181b;
+}
+.dark {
+  --bg: #0b0b0d;
+  --fg: #f4f4f5;
+  --muted: #a1a1aa;
+  --card: #131316;
+  --border: rgba(255, 255, 255, 0.09);
+  --primary: #f0794a;
+  --primary-soft: rgba(240, 121, 74, 0.12);
+  --up: #4ade80;
+  --down: #f87171;
+  --late: #fbbf24;
+  --grid: rgba(255, 255, 255, 0.05);
+  --code: #0f0f12;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+body {
+  font-family: Geist, system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  -webkit-font-smoothing: antialiased;
+}
+.grid-bg {
+  background-image:
+    linear-gradient(to right, var(--grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+.mono {
+  font-family: GeistMono, ui-monospace, monospace;
+}

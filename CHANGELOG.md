@@ -1,0 +1,19 @@
+# Changelog
+
+All notable changes to Faultline. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org).
+
+## [1.0.0] - 2026-11-03
+
+### Added
+
+- Error tracking: ingest API with batching, de-duplication by event id, grouping by type and in-app frames, issue short ids, regressions, resolve and timed mutes.
+- Issue pages with stack traces (library frames folded), causes, breadcrumbs, tag facets, users affected, 14-day charts and releases.
+- Heartbeat monitors with interval and five-field cron schedules in any IANA time zone, grace periods, max run times, start/success/fail/exit-code pings, output tails, durations, incidents and uptime.
+- Monitors that create themselves on first ping, and an idempotent `PUT` to declare them in code.
+- Alerts to Discord webhooks and Standard Webhooks-signed JSON, from a transactional outbox with retries, backoff and a delivery log.
+- Public status pages with 90-day uptime bars, notices and a JSON feed.
+- Organizations with owners, admins and members, invite links, and read or read-write API tokens.
+- REST API described by `api/openapi.yaml`.
+- `faultline-sdk` 1.0.0 for Bun and Node.js 18+, with Discord helpers and webhook verification.
+- `faultline-cli` 1.0.0 with `run`, `ping`, `issues`, `resolve`, `mute`, `unresolve` and `monitors`.
+- Docker Compose deployment with Caddy, and a demo seed.

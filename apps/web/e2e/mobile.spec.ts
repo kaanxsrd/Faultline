@@ -53,6 +53,15 @@ test("the phone menu navigates and closes", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Monitors" })).toBeVisible();
 });
 
+test("the site menu navigates and closes", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await page.locator("#site-menu").getByRole("link", { name: "Heartbeats" }).click();
+  await page.waitForURL(/\/docs\/heartbeats$/);
+  await expect(page.locator("#site-menu")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
+});
+
 test("the docs menu works on a phone", async ({ page }) => {
   await page.goto("/docs");
   await page.getByText("Docs /").click();

@@ -43,7 +43,7 @@ jobs:
       - name: Migrate
         run: bun packages/db/src/migrate.ts
       - name: Test
-        run: bun test packages cli
+        run: bun test packages cli scripts
       - name: Build
         run: bun run build
       - name: End-to-end tests

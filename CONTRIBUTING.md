@@ -41,6 +41,10 @@ They walk a new account through onboarding, errors, monitors, alerts, tokens and
 
 Migrations must be additive within a major version (add columns with defaults, add tables, add indexes concurrently where it matters); a release must be able to roll back one version.
 
+## Docs
+
+The docs are MDX pages under `apps/web/app/docs`, listed in `apps/web/lib/docs-nav.ts`. The search box (⌘K) reads `apps/web/lib/docs-index.json`: run `bun run docs:index` after adding a page or changing a `##` heading. `bun run test` fails while the index is stale.
+
 ## Images
 
 `bun run readme:images` regenerates everything in `docs/assets` from a seeded local instance. Run it when a change alters a screenshot.

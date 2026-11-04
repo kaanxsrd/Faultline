@@ -12,9 +12,9 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { CodeBlock } from "@/components/code-block";
-import { GITHUB_URL } from "@/components/marketing/site-header";
 import { HeroVisual } from "@/components/marketing/visuals";
 import { buttonClass } from "@/components/ui/button";
+import { GITHUB_URL } from "@/lib/site";
 
 const FEATURES = [
   {
@@ -94,7 +94,7 @@ export default function Home() {
     <>
       <section className="relative overflow-hidden">
         <div className="bg-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_70%)]" />
-        <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 px-5 pt-14 pb-20 sm:pt-20 sm:pb-24 lg:grid-cols-[1.05fr_1fr]">
+        <div className="page-container relative grid grid-cols-1 items-center gap-14 pt-14 pb-20 sm:pt-20 sm:pb-24 lg:grid-cols-[1.05fr_1fr]">
           <div>
             <Link
               href="/docs/discord-bots"
@@ -129,7 +129,7 @@ export default function Home() {
       </section>
 
       <section className="border-t">
-        <div className="mx-auto max-w-6xl px-5 py-20">
+        <div className="page-container py-20">
           <div className="mb-12 max-w-2xl">
             <h2 className="text-3xl font-semibold tracking-tight">Two ways things break</h2>
             <p className="text-muted-foreground mt-3 text-lg">
@@ -152,7 +152,7 @@ export default function Home() {
       </section>
 
       <section className="bg-muted/30 border-t">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-5 py-20 lg:grid-cols-2">
+        <div className="page-container grid grid-cols-1 gap-10 py-20 lg:grid-cols-2">
           <div>
             <span className="text-primary font-mono text-xs font-medium">01 · ERRORS</span>
             <h2 className="mt-2 text-2xl font-semibold tracking-tight">Three lines in your bot</h2>
@@ -181,7 +181,7 @@ export default function Home() {
       </section>
 
       <section className="border-t">
-        <div className="mx-auto max-w-6xl px-5 py-20 text-center">
+        <div className="page-container py-20 text-center">
           <h2 className="text-3xl font-semibold tracking-tight">Run it yourself, or use ours</h2>
           <p className="text-muted-foreground mx-auto mt-3 max-w-xl">
             The hosted service at faultline.vante.app, or your own server with one docker compose

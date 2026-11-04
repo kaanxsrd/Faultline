@@ -63,6 +63,35 @@ test.describe
       await expect(page.getByRole("button", { name: "Unresolve" })).toBeVisible();
     });
 
+    test("resolves and reopens several issues from the list", async ({ page, request }) => {
+      const event = (type: string) => ({
+        id: hex32(),
+        exception: {
+          type,
+          value: `${type} in a scheduled job`,
+          frames: [{ file: "src/jobs/sweep.ts", function: "sweep", line: 7, inApp: true }],
+        },
+      });
+      const res = await request.post("/api/v1/ingest", {
+        headers: { "x-faultline-key": key },
+        data: { events: [event("RangeError"), event("SyntaxError")] },
+      });
+      expect((await res.json()).issues).toEqual(["BOT-2", "BOT-3"]);
+
+      await signIn(page, email, password, `/${org}/bot/issues`);
+      await page.getByRole("checkbox", { name: "Select all issues" }).check();
+      await expect(page.getByText("2 selected")).toBeVisible();
+      await page.getByRole("button", { name: "Resolve", exact: true }).click();
+      await expect(page.getByText("Nothing is broken")).toBeVisible();
+
+      await page.goto(`/${org}/bot/issues?status=resolved`);
+      await page.getByRole("checkbox", { name: "Select BOT-2" }).check();
+      await page.getByRole("button", { name: "Reopen" }).click();
+      await expect(page.getByRole("status")).toHaveText("Reopened 1 issue");
+      await page.goto(`/${org}/bot/issues`);
+      await expect(page.getByText("RangeError in a scheduled job")).toBeVisible();
+    });
+
     test("creates a cron monitor and tracks pings", async ({ page, request }) => {
       await signIn(page, email, password);
       await page.goto(`/${org}/bot/monitors/new`);

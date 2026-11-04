@@ -1,0 +1,478 @@
+[
+  {
+    "href": "/docs",
+    "page": "Getting started",
+    "group": "Start",
+    "title": "Getting started",
+    "text": "Faultline does two jobs. It groups the errors your code throws into issues with the context needed to fix them, and it watches your scheduled jobs so you hear about the one…"
+  },
+  {
+    "href": "/docs#1-create-a-project",
+    "page": "Getting started",
+    "group": "Start",
+    "title": "1. Create a project",
+    "text": "Sign up, name your organization and your first project. The next page shows the project's DSN:"
+  },
+  {
+    "href": "/docs#2-send-an-error",
+    "page": "Getting started",
+    "group": "Start",
+    "title": "2. Send an error",
+    "text": "From the moment init runs, uncaught exceptions and unhandled promise rejections are reported too. Open Issues: the error is there within a second, with its stack trace, tags…"
+  },
+  {
+    "href": "/docs#3-watch-a-job",
+    "page": "Getting started",
+    "group": "Start",
+    "title": "3. Watch a job",
+    "text": "Create a monitor under Monitors → New monitor, or skip that step: pinging an unknown slug creates an hourly monitor you can adjust later."
+  },
+  {
+    "href": "/docs#4-get-told",
+    "page": "Getting started",
+    "group": "Start",
+    "title": "4. Get told",
+    "text": "Under Alerts, paste a Discord webhook URL (channel settings → Integrations → Webhooks) and press Test. From then on the channel hears about:"
+  },
+  {
+    "href": "/docs#next",
+    "page": "Getting started",
+    "group": "Start",
+    "title": "Next",
+    "text": ""
+  },
+  {
+    "href": "/docs/discord-bots",
+    "page": "Discord bots",
+    "group": "Start",
+    "title": "Discord bots",
+    "text": "Faultline was built for a monorepo of Discord bots: several processes, shared packages, prefix and slash commands, and a pile of scheduled work. This guide wires all of it in."
+  },
+  {
+    "href": "/docs/discord-bots#one-client-per-bot",
+    "page": "Discord bots",
+    "group": "Start",
+    "title": "One client per bot",
+    "text": "Call init once per process, with a bot tag so every event says where it came from:"
+  },
+  {
+    "href": "/docs/discord-bots#wrap-the-command-router",
+    "page": "Discord bots",
+    "group": "Start",
+    "title": "Wrap the command router",
+    "text": "The helpers in @vantedev/faultline-sdk/discord turn discord.js objects into capture context. They only read fields, so they work with any library that has the same shape."
+  },
+  {
+    "href": "/docs/discord-bots#breadcrumbs",
+    "page": "Discord bots",
+    "group": "Start",
+    "title": "Breadcrumbs",
+    "text": "Breadcrumbs are the last things that happened before an error. Add them where a trail helps:"
+  },
+  {
+    "href": "/docs/discord-bots#scheduled-work",
+    "page": "Discord bots",
+    "group": "Start",
+    "title": "Scheduled work",
+    "text": "Anything on a timer becomes a monitor. With the SDK:"
+  },
+  {
+    "href": "/docs/discord-bots#alerts-in-a-staff-channel",
+    "page": "Discord bots",
+    "group": "Start",
+    "title": "Alerts in a staff channel",
+    "text": "A Discord webhook channel is the quickest path: alerts arrive as embeds with the issue title, culprit, bot and command."
+  },
+  {
+    "href": "/docs/discord-bots#a-status-command",
+    "page": "Discord bots",
+    "group": "Start",
+    "title": "A /status command",
+    "text": "Every published status page is also JSON at /api/v1/status/ . Your bot can answer /status with it:"
+  },
+  {
+    "href": "/docs/sdk",
+    "page": "SDK reference",
+    "group": "Errors",
+    "title": "SDK reference",
+    "text": "@vantedev/faultline-sdk runs on Bun and Node.js 18+, has no dependencies, and never throws into your code: a reporting failure is logged (with debug: true) and dropped."
+  },
+  {
+    "href": "/docs/sdk#initoptions",
+    "page": "SDK reference",
+    "group": "Errors",
+    "title": "init(options)",
+    "text": "Creates the default client and returns it. The top-level capture, captureMessage, heartbeat, monitor and flush functions use it."
+  },
+  {
+    "href": "/docs/sdk#captureerror-context",
+    "page": "SDK reference",
+    "group": "Errors",
+    "title": "capture(error, context?)",
+    "text": "Reports anything that was thrown and returns the event id. Errors keep their class name, message, parsed stack and up to five levels of cause. Strings and plain objects are…"
+  },
+  {
+    "href": "/docs/sdk#capturemessagemessage-context",
+    "page": "SDK reference",
+    "group": "Errors",
+    "title": "captureMessage(message, context?)",
+    "text": "For things worth knowing that are not exceptions. Level defaults to info."
+  },
+  {
+    "href": "/docs/sdk#scopecontext",
+    "page": "SDK reference",
+    "group": "Errors",
+    "title": "scope(context)",
+    "text": "Returns a child client that adds tags, a user or extras to everything it sends. Use it per bot, per request or per command."
+  },
+  {
+    "href": "/docs/sdk#addbreadcrumbmessage-data",
+    "page": "SDK reference",
+    "group": "Errors",
+    "title": "addBreadcrumb(message, data?)",
+    "text": "Pings a monitor by slug. kind is success (default), start or fail; body is an optional message (the last 10 KB are kept). Resolves true if the server accepted it."
+  },
+  {
+    "href": "/docs/sdk#heartbeatslug-kind-body",
+    "page": "SDK reference",
+    "group": "Errors",
+    "title": "heartbeat(slug, kind?, body?)",
+    "text": "Pings a monitor by slug. kind is success (default), start or fail; body is an optional message (the last 10 KB are kept). Resolves true if the server accepted it."
+  },
+  {
+    "href": "/docs/sdk#monitorslug-job",
+    "page": "SDK reference",
+    "group": "Errors",
+    "title": "monitor(slug, job)",
+    "text": "Runs job between a start and a finish ping. If it throws, the error is captured with tag monitor, a fail ping carries its message, and the error is re-thrown."
+  },
+  {
+    "href": "/docs/sdk#flushtimeoutms",
+    "page": "SDK reference",
+    "group": "Errors",
+    "title": "flush(timeoutMs?)",
+    "text": "Events are batched and sent within a second. Call flush before a deliberate process.exit(); it resolves false if the timeout passed first."
+  },
+  {
+    "href": "/docs/sdk#discord-helpers",
+    "page": "SDK reference",
+    "group": "Errors",
+    "title": "Discord helpers",
+    "text": "@vantedev/faultline-sdk/discord exports interactionContext(interaction, extra?) and messageContext(message, command?, extra?). See Discord bots."
+  },
+  {
+    "href": "/docs/sdk#webhook-verification",
+    "page": "SDK reference",
+    "group": "Errors",
+    "title": "Webhook verification",
+    "text": "@vantedev/faultline-sdk/webhooks exports verifyWebhook(secret, headers, body) for receiving signed alerts."
+  },
+  {
+    "href": "/docs/sdk#the-wire-format",
+    "page": "SDK reference",
+    "group": "Errors",
+    "title": "The wire format",
+    "text": "Anything that can POST JSON can report to Faultline; the SDK is a convenience. See POST /api/v1/ingest in the API reference."
+  },
+  {
+    "href": "/docs/grouping",
+    "page": "Grouping and issues",
+    "group": "Errors",
+    "title": "Grouping and issues",
+    "text": "Every event gets a fingerprint. Events with the same fingerprint are one issue: one row in the list, one alert, one thing to resolve."
+  },
+  {
+    "href": "/docs/grouping#how-fingerprints-are-made",
+    "page": "Grouping and issues",
+    "group": "Errors",
+    "title": "How fingerprints are made",
+    "text": "Issues get short ids with the project prefix: VANTE-12. Change the prefix under project settings; existing ids follow."
+  },
+  {
+    "href": "/docs/grouping#issue-ids",
+    "page": "Grouping and issues",
+    "group": "Errors",
+    "title": "Issue ids",
+    "text": "Issues get short ids with the project prefix: VANTE-12. Change the prefix under project settings; existing ids follow."
+  },
+  {
+    "href": "/docs/grouping#states",
+    "page": "Grouping and issues",
+    "group": "Errors",
+    "title": "States",
+    "text": "Resolve and mute from the issue page, the CLI or the API."
+  },
+  {
+    "href": "/docs/grouping#what-an-issue-shows",
+    "page": "Grouping and issues",
+    "group": "Errors",
+    "title": "What an issue shows",
+    "text": "Raw events are kept for 30 days by default (1 to 365, per project). Issues, their counts and their hourly history stay after their events are gone."
+  },
+  {
+    "href": "/docs/grouping#retention",
+    "page": "Grouping and issues",
+    "group": "Errors",
+    "title": "Retention",
+    "text": "Raw events are kept for 30 days by default (1 to 365, per project). Issues, their counts and their hourly history stay after their events are gone."
+  },
+  {
+    "href": "/docs/heartbeats",
+    "page": "Heartbeat monitors",
+    "group": "Jobs",
+    "title": "Heartbeat monitors",
+    "text": "A monitor knows when a job is supposed to run. Your job pings Faultline when it runs; if the ping does not come, Faultline tells you. Logs cannot do this, because a job that…"
+  },
+  {
+    "href": "/docs/heartbeats#schedules",
+    "page": "Heartbeat monitors",
+    "group": "Jobs",
+    "title": "Schedules",
+    "text": "Cron expressions have five fields (minute, hour, day of month, month, day of week) with lists, ranges, steps, month and day names, and @hourly, @daily, @weekly, @monthly,…"
+  },
+  {
+    "href": "/docs/heartbeats#when-a-monitor-goes-down",
+    "page": "Heartbeat monitors",
+    "group": "Jobs",
+    "title": "When a monitor goes down",
+    "text": "Each outage is one incident and one Monitor down alert. The next success ping closes it and sends Monitor recovered with the downtime. Paused monitors never go down; resuming…"
+  },
+  {
+    "href": "/docs/heartbeats#ping-urls",
+    "page": "Heartbeat monitors",
+    "group": "Jobs",
+    "title": "Ping URLs",
+    "text": "Every monitor has its own URL, and every project can address monitors by slug:"
+  },
+  {
+    "href": "/docs/heartbeats#monitors-that-create-themselves",
+    "page": "Heartbeat monitors",
+    "group": "Jobs",
+    "title": "Monitors that create themselves",
+    "text": "With Create monitors on first ping on (the default), a ping to /hb/ / creates the monitor as hourly with five minutes of grace. Adjust the schedule once it shows up. Turn it…"
+  },
+  {
+    "href": "/docs/heartbeats#monitors-as-code",
+    "page": "Heartbeat monitors",
+    "group": "Jobs",
+    "title": "Monitors as code",
+    "text": "Declare monitors next to the jobs and PUT them on deploy; the call is idempotent:"
+  },
+  {
+    "href": "/docs/heartbeats#from-the-sdk-and-the-cli",
+    "page": "Heartbeat monitors",
+    "group": "Jobs",
+    "title": "From the SDK and the CLI",
+    "text": "See the SDK reference and the CLI."
+  },
+  {
+    "href": "/docs/cli",
+    "page": "CLI",
+    "group": "Jobs",
+    "title": "CLI",
+    "text": "@vantedev/faultline-cli wraps cron jobs with heartbeats and lets you triage issues from a terminal. It runs on Node.js 18+ and Bun and has no dependencies."
+  },
+  {
+    "href": "/docs/cli#faultline-run",
+    "page": "CLI",
+    "group": "Jobs",
+    "title": "faultline run",
+    "text": "Runs a command between a start and a finish ping:"
+  },
+  {
+    "href": "/docs/cli#faultline-ping",
+    "page": "CLI",
+    "group": "Jobs",
+    "title": "faultline ping",
+    "text": "Create an API token under Organization → API tokens, then:"
+  },
+  {
+    "href": "/docs/cli#issues-and-monitors",
+    "page": "CLI",
+    "group": "Jobs",
+    "title": "Issues and monitors",
+    "text": "Create an API token under Organization → API tokens, then:"
+  },
+  {
+    "href": "/docs/cli#environment",
+    "page": "CLI",
+    "group": "Jobs",
+    "title": "Environment",
+    "text": ""
+  },
+  {
+    "href": "/docs/alerts",
+    "page": "Alerts",
+    "group": "Tell people",
+    "title": "Alerts",
+    "text": "Alerts go to channels. Each channel picks which kinds it wants:"
+  },
+  {
+    "href": "/docs/alerts#delivery",
+    "page": "Alerts",
+    "group": "Tell people",
+    "title": "Delivery",
+    "text": "Alerts are written to an outbox in the same database transaction as the change that caused them, then sent by the worker. Failed sends retry after 10 seconds, 1 minute, 5…"
+  },
+  {
+    "href": "/docs/alerts#discord",
+    "page": "Alerts",
+    "group": "Tell people",
+    "title": "Discord",
+    "text": "Create a webhook in the channel (Channel settings → Integrations → Webhooks → New Webhook), copy its URL and add it as a Discord webhook channel. Alerts arrive as embeds…"
+  },
+  {
+    "href": "/docs/alerts#signed-webhooks",
+    "page": "Alerts",
+    "group": "Tell people",
+    "title": "Signed webhooks",
+    "text": "A signed webhook channel POSTs JSON to your URL, signed the Standard Webhooks way. It is how your own bot turns alerts into messages with buttons."
+  },
+  {
+    "href": "/docs/alerts#testing",
+    "page": "Alerts",
+    "group": "Tell people",
+    "title": "Testing",
+    "text": ""
+  },
+  {
+    "href": "/docs/status-pages",
+    "page": "Status pages",
+    "group": "Tell people",
+    "title": "Status pages",
+    "text": "Each project can publish a status page at /status/ for the people who use what you run. When the bot is down, they check the page instead of your DMs."
+  },
+  {
+    "href": "/docs/status-pages#what-it-shows",
+    "page": "Status pages",
+    "group": "Tell people",
+    "title": "What it shows",
+    "text": "Visitors never see ping URLs, schedules or error details."
+  },
+  {
+    "href": "/docs/status-pages#publishing",
+    "page": "Status pages",
+    "group": "Tell people",
+    "title": "Publishing",
+    "text": "Under Status page, turn on Published, pick the address and a title, then mark monitors public in their settings. The page refreshes itself every 30 seconds."
+  },
+  {
+    "href": "/docs/status-pages#json",
+    "page": "Status pages",
+    "group": "Tell people",
+    "title": "JSON",
+    "text": "The same data is public JSON, cached for 30 seconds, with CORS open:"
+  },
+  {
+    "href": "/docs/status-pages#embedding",
+    "page": "Status pages",
+    "group": "Tell people",
+    "title": "Embedding",
+    "text": "Status pages may be framed (the dashboard may not), so you can embed one on your own site with an ."
+  },
+  {
+    "href": "/docs/api",
+    "page": "REST API",
+    "group": "Reference",
+    "title": "REST API",
+    "text": "Base URL: https://faultline.vante.app/api/v1. Requests and responses are JSON. The machine-readable contract is api/openapi.yaml."
+  },
+  {
+    "href": "/docs/api#authentication",
+    "page": "REST API",
+    "group": "Reference",
+    "title": "Authentication",
+    "text": "There are two kinds of credentials:"
+  },
+  {
+    "href": "/docs/api#ingest",
+    "page": "REST API",
+    "group": "Reference",
+    "title": "Ingest",
+    "text": "Sends up to 50 events in one request (1 MB at most), either as { \"events\": [ … ] } or a single event object. Authenticated with the project key; CORS is open so browsers can…"
+  },
+  {
+    "href": "/docs/api#heartbeats",
+    "page": "REST API",
+    "group": "Reference",
+    "title": "Heartbeats",
+    "text": "/hb/ and /hb/ / , with optional /start, /fail or / . Any method. See Heartbeat monitors."
+  },
+  {
+    "href": "/docs/api#projects",
+    "page": "REST API",
+    "group": "Reference",
+    "title": "Projects",
+    "text": "Each issue has id, shortId, title, culprit, level, status, count, firstSeen, lastSeen, resolvedAt, mutedUntil, regressedAt, firstRelease, lastRelease, tags and url."
+  },
+  {
+    "href": "/docs/api#issues",
+    "page": "REST API",
+    "group": "Reference",
+    "title": "Issues",
+    "text": "Each issue has id, shortId, title, culprit, level, status, count, firstSeen, lastSeen, resolvedAt, mutedUntil, regressedAt, firstRelease, lastRelease, tags and url."
+  },
+  {
+    "href": "/docs/api#monitors",
+    "page": "REST API",
+    "group": "Reference",
+    "title": "Monitors",
+    "text": "Each monitor has slug, name, status (new, up, down, paused), downReason, a readable schedule, the raw schedule fields, lastPingAt, lastDurationMs, dueAt, pingUrl and url."
+  },
+  {
+    "href": "/docs/api#status-pages",
+    "page": "REST API",
+    "group": "Reference",
+    "title": "Status pages",
+    "text": "Public, no authentication. See Status pages."
+  },
+  {
+    "href": "/docs/self-hosting",
+    "page": "Self-hosting",
+    "group": "Reference",
+    "title": "Self-hosting",
+    "text": "Faultline is three processes and one database:"
+  },
+  {
+    "href": "/docs/self-hosting#with-docker-compose",
+    "page": "Self-hosting",
+    "group": "Reference",
+    "title": "With Docker Compose",
+    "text": "On a host with Docker, ports 80 and 443 open, and a DNS record pointing at it:"
+  },
+  {
+    "href": "/docs/self-hosting#configuration",
+    "page": "Self-hosting",
+    "group": "Reference",
+    "title": "Configuration",
+    "text": "Alert URLs must be https:// unless APP_URL itself is http:// (local development)."
+  },
+  {
+    "href": "/docs/self-hosting#health-checks",
+    "page": "Self-hosting",
+    "group": "Reference",
+    "title": "Health checks",
+    "text": "Point an outside uptime checker at both. Faultline cannot alert you that Faultline is down."
+  },
+  {
+    "href": "/docs/self-hosting#backups",
+    "page": "Self-hosting",
+    "group": "Reference",
+    "title": "Backups",
+    "text": "All state is in PostgreSQL. pg_dump it on a schedule, and wrap that in faultline run so you know the backup ran:"
+  },
+  {
+    "href": "/docs/self-hosting#upgrading",
+    "page": "Self-hosting",
+    "group": "Reference",
+    "title": "Upgrading",
+    "text": "Migrations apply automatically and are additive within a major version."
+  },
+  {
+    "href": "/docs/self-hosting#without-docker",
+    "page": "Self-hosting",
+    "group": "Reference",
+    "title": "Without Docker",
+    "text": "Requires Bun 1.3+ and PostgreSQL."
+  }
+]

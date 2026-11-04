@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Sparkline } from "@/components/charts";
 import { EmptyState } from "@/components/empty-state";
+import { IssueCheckbox, IssueListHeader, IssueSelection } from "@/components/issue/issue-bulk";
 import { LiveRefresh } from "@/components/live-refresh";
 import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -148,29 +149,37 @@ export default async function Issues({
               : "Errors that happen again come back here by themselves."}
           </EmptyState>
         ) : (
-          <>
-            <div className="text-muted-foreground hidden grid-cols-[1fr_7rem_5rem_6rem] gap-4 border-b px-5 py-2 text-xs font-medium sm:grid">
-              <span>Issue</span>
-              <span>24 hours</span>
-              <span className="text-right">Events</span>
-              <span className="text-right">Last seen</span>
-            </div>
+          <IssueSelection ids={rows.map((r) => r.id)} org={orgSlug} project={projectSlug}>
+            <IssueListHeader>
+              <div className="grid flex-1 grid-cols-[1fr_7rem_5rem_6rem] gap-4 pr-5">
+                <span>Issue</span>
+                <span>24 hours</span>
+                <span className="text-right">Events</span>
+                <span className="text-right">Last seen</span>
+              </div>
+            </IssueListHeader>
             <ul className="divide-y">
               {rows.map((i) => {
                 const sid = shortId(project.shortPrefix, i.shortNumber);
                 const tags = i.lastTags;
                 return (
-                  <li key={i.id}>
+                  <li
+                    key={i.id}
+                    className="hover:bg-accent/40 has-checked:bg-primary/5 relative flex transition-colors"
+                  >
+                    <span
+                      className={cn(
+                        "absolute inset-y-3 left-0 w-0.5 rounded-r",
+                        levelColor[i.level],
+                      )}
+                    />
+                    <div className="hidden w-12 shrink-0 items-center justify-center sm:flex">
+                      <IssueCheckbox id={i.id} label={sid} />
+                    </div>
                     <Link
                       href={`${base}/${sid}`}
-                      className="hover:bg-accent/40 relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3.5 sm:grid-cols-[minmax(0,1fr)_7rem_5rem_6rem] sm:gap-4 sm:px-5"
+                      className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3.5 sm:grid-cols-[minmax(0,1fr)_7rem_5rem_6rem] sm:gap-4 sm:pr-5 sm:pl-0"
                     >
-                      <span
-                        className={cn(
-                          "absolute inset-y-3 left-0 w-0.5 rounded-r",
-                          levelColor[i.level],
-                        )}
-                      />
                       <div className="min-w-0">
                         <div className="flex min-w-0 items-center gap-2">
                           <span className="truncate font-medium">
@@ -219,7 +228,7 @@ export default async function Issues({
                 );
               })}
             </ul>
-          </>
+          </IssueSelection>
         )}
       </Card>
     </>

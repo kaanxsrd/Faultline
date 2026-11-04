@@ -1,6 +1,6 @@
 import "server-only";
 import { issue } from "@faultline/db";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "./db";
 
@@ -15,25 +15,47 @@ export const issueStatusInput = z.object({
     .optional(),
 });
 
+/** Several issues of one project at once, from the issue list. */
+export const bulkIssueStatusInput = issueStatusInput.extend({
+  ids: z.array(z.uuid()).min(1).max(100),
+});
+
+/** The columns a status change writes: resolved and muted times follow the status. */
+function statusPatch(input: z.infer<typeof issueStatusInput>, now = new Date()) {
+  return {
+    status: input.status,
+    resolvedAt: input.status === "resolved" ? now : null,
+    mutedUntil:
+      input.status === "muted" && input.mutedForSeconds
+        ? new Date(now.getTime() + input.mutedForSeconds * 1000)
+        : null,
+  };
+}
+
 export async function setIssueStatus(
   projectId: string,
   issueId: string,
   input: z.infer<typeof issueStatusInput>,
 ) {
-  const now = new Date();
   const [row] = await getDb()
     .update(issue)
-    .set({
-      status: input.status,
-      resolvedAt: input.status === "resolved" ? now : null,
-      mutedUntil:
-        input.status === "muted" && input.mutedForSeconds
-          ? new Date(now.getTime() + input.mutedForSeconds * 1000)
-          : null,
-    })
+    .set(statusPatch(input))
     .where(and(eq(issue.id, issueId), eq(issue.projectId, projectId)))
     .returning();
   return row ?? null;
+}
+
+/** Returns how many issues changed; ids from other projects are ignored. */
+export async function setIssuesStatus(
+  projectId: string,
+  input: z.infer<typeof bulkIssueStatusInput>,
+): Promise<number> {
+  const rows = await getDb()
+    .update(issue)
+    .set(statusPatch(input))
+    .where(and(inArray(issue.id, input.ids), eq(issue.projectId, projectId)))
+    .returning({ id: issue.id });
+  return rows.length;
 }
 
 /** "VANTE-12" → 12, if the prefix matches. */

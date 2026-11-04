@@ -2,6 +2,23 @@
 
 All notable changes to Faultline. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Added
+
+- Docs search: ⌘K, Ctrl+K or `/` searches every docs page and section heading from anywhere on the site, with arrow-key navigation.
+- Bulk actions on the issue list: tick issues (shift-click for a range, or all at once) to resolve, mute or reopen them together.
+- A menu on phones and tablets in the site header, with every link, GitHub and sign-in.
+
+### Changed
+
+- The site header shows which section you are in, keeps every control the same height, and moves GitHub, search and the theme toggle together on the right.
+- The header, footer, landing page and docs share one container, so their edges line up at every width; the docs sidebar text lines up with the logo.
+
+### Fixed
+
+- The dashboard's issue status action validates its input, like the REST API does.
+
 ## [1.1.0] - 2026-11-03
 
 ### Changed

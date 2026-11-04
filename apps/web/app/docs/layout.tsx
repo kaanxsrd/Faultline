@@ -9,9 +9,9 @@ export default function DocsLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <SiteHeader />
-      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-6 sm:px-5 md:flex-row md:gap-10 md:py-10">
+      <div className="page-container flex flex-1 flex-col gap-6 py-6 md:flex-row md:gap-10 md:py-10">
         <MobileDocsNav />
-        <aside className="hidden w-52 shrink-0 md:block">
+        <aside className="-ml-3 hidden w-52 shrink-0 md:block">
           <div className="sticky top-24">
             <DocsNav />
           </div>

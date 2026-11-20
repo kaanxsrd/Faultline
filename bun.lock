@@ -21,6 +21,7 @@
         "@mdx-js/react": "3.1.1",
         "@next/mdx": "16.4.6",
         "@vantedev/faultline-sdk": "workspace:*",
+        "@vantedev/groundwork": "0.1.0",
         "better-auth": "1.7.14",
         "clsx": "2.1.1",
         "drizzle-orm": "0.45.4",
@@ -78,6 +79,7 @@
       "dependencies": {
         "@faultline/core": "workspace:*",
         "@vantedev/faultline-sdk": "workspace:*",
+        "@vantedev/groundwork": "0.1.0",
         "drizzle-orm": "0.45.4",
         "postgres": "3.4.9",
       },
@@ -397,6 +399,8 @@
     "@vantedev/faultline-cli": ["@vantedev/faultline-cli@workspace:cli"],
 
     "@vantedev/faultline-sdk": ["@vantedev/faultline-sdk@workspace:packages/sdk"],
+
+    "@vantedev/groundwork": ["@vantedev/groundwork@0.1.0", "", { "peerDependencies": { "drizzle-orm": "^0.45.0" } }, "sha512-eRkX7ODV8PzcVkwENFuXhBuUBQz2FVfu4crJSksGsCdKYody/LdLAdYYDJIPyEtQBGAYqtJrj6hY/Lj8ifIq8Q=="],
 
     "acorn": ["acorn@8.19.0", "", { "bin": { "acorn": "bin/acorn" } }, "sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw=="],
 

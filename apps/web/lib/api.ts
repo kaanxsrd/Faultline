@@ -2,7 +2,7 @@ import "server-only";
 import { apiToken, organization, project } from "@faultline/db";
 import { and, eq } from "drizzle-orm";
 import { getDb } from "./db";
-import { rateLimit } from "./rate-limit";
+import { limits } from "./rate-limit";
 import { sha256 } from "./utils";
 
 export class ApiError extends Error {
@@ -51,9 +51,11 @@ export async function authenticate(req: Request, write = false): Promise<ApiCont
     .innerJoin(organization, eq(organization.id, apiToken.organizationId))
     .where(eq(apiToken.tokenHash, await sha256(token)));
   if (!row) throw new ApiError(401, "unauthorized", "This API token is invalid or was revoked.");
-  const limit = rateLimit(`api:${row.id}`, 300);
-  if (!limit.ok)
-    throw new ApiError(429, "rate_limited", `Too many requests. Retry in ${limit.retryAfter}s.`);
+  const limit = await limits().api.check(row.id);
+  if (!limit.allowed) {
+    const seconds = Math.ceil(limit.retryAfterMs / 1000);
+    throw new ApiError(429, "rate_limited", `Too many requests. Retry in ${seconds}s.`);
+  }
   if (write && !row.canWrite) throw new ApiError(403, "forbidden", "This token is read-only.");
   // Last-used is informational; never block a request on it.
   void db

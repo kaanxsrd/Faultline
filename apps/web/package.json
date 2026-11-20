@@ -19,6 +19,7 @@
     "@mdx-js/react": "3.1.1",
     "@next/mdx": "16.4.6",
     "@vantedev/faultline-sdk": "workspace:*",
+    "@vantedev/groundwork": "0.1.0",
     "better-auth": "1.7.14",
     "clsx": "2.1.1",
     "drizzle-orm": "0.45.4",

@@ -8,6 +8,13 @@
       "when": 1793692867025,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795174325442,
+      "tag": "0001_groundwork_rate_limits",
+      "breakpoints": true
     }
   ]
 }

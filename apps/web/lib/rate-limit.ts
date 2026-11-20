@@ -1,20 +1,40 @@
-/**
- * Fixed-window counters in process memory. Enough for one web instance; with
- * several, each enforces its own share, which errs on the generous side.
- */
-const windows = new Map<string, { start: number; count: number }>();
+import "server-only";
+import { rateLimits as rateLimitsTable } from "@faultline/db";
+import { createRateLimiter, type RateLimitRule } from "@vantedev/groundwork/rate-limit";
+import { getDb } from "./db";
+import { env } from "./env";
 
-export function rateLimit(key: string, max: number, windowMs = 60_000, cost = 1) {
-  const now = Date.now();
-  let w = windows.get(key);
-  if (!w || now - w.start >= windowMs) {
-    w = { start: now, count: 0 };
-    windows.set(key, w);
-    if (windows.size > 50_000) {
-      for (const [k, v] of windows) if (now - v.start >= windowMs) windows.delete(k);
-    }
-  }
-  w.count += cost;
-  const retryAfter = Math.ceil((w.start + windowMs - now) / 1000);
-  return { ok: w.count <= max, retryAfter, remaining: Math.max(0, max - w.count) };
+/**
+ * Fixed-window limits kept in Postgres by groundwork, so every web instance shares one count.
+ * Created on first use, like the database pool, so `next build` needs no secrets.
+ */
+interface Limits {
+  /** Events per project: 1,000 a minute, each event counting once. */
+  readonly ingest: RateLimitRule;
+  /** Pings per monitor: 60 a minute. */
+  readonly heartbeat: RateLimitRule;
+  /** Requests per API token: 300 a minute. */
+  readonly api: RateLimitRule;
+}
+
+const globalForLimits = globalThis as unknown as { faultlineLimits?: Limits };
+
+export function limits(): Limits {
+  globalForLimits.faultlineLimits ??= createLimits();
+  return globalForLimits.faultlineLimits;
+}
+
+function createLimits(): Limits {
+  const limiter = createRateLimiter({
+    db: getDb(),
+    table: rateLimitsTable,
+    // groundwork derives its own keys from this (HKDF), so sharing the app secret is safe and
+    // needs no new setting. Rotating it only resets the current windows.
+    secret: env().BETTER_AUTH_SECRET,
+  });
+  return {
+    ingest: limiter.rule({ name: "ingest", limit: 1_000, window: "1m" }),
+    heartbeat: limiter.rule({ name: "heartbeat", limit: 60, window: "1m" }),
+    api: limiter.rule({ name: "api", limit: 300, window: "1m" }),
+  };
 }

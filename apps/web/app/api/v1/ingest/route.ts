@@ -1,12 +1,11 @@
 import { ingestEvents, projectByIngestKey } from "@faultline/db/ops";
 import { getDb } from "@/lib/db";
 import { appUrl } from "@/lib/env";
-import { rateLimit } from "@/lib/rate-limit";
+import { limits } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
 const MAX_BODY = 1_000_000;
-const EVENTS_PER_MINUTE = 1_000;
 
 // The key is ingest-only, so browsers may send events from any origin.
 const cors = {
@@ -56,12 +55,13 @@ export async function POST(req: Request) {
   if (!project)
     return reply(401, { error: { code: "unauthorized", message: "Unknown project key." } });
 
-  const limit = rateLimit(`ingest:${project.id}`, EVENTS_PER_MINUTE, 60_000, events.length);
-  if (!limit.ok) {
+  // Each event counts. A batch that doesn't fit is refused without using any of the budget.
+  const limit = await limits().ingest.check(project.id, { cost: events.length });
+  if (!limit.allowed) {
     return reply(
       429,
       { error: { code: "rate_limited", message: "Too many events this minute." } },
-      { "retry-after": String(limit.retryAfter) },
+      limit.headers,
     );
   }
   const result = await ingestEvents(db, project, events, appUrl());

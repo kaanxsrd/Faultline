@@ -118,6 +118,20 @@ test.describe
       await expect(page.getByText("The last run reported a failure.")).toBeHidden();
     });
 
+    test("limits pings per monitor, counted in Postgres", async ({ request }) => {
+      // 60 a minute per monitor; the previous test already used a few.
+      let limited: Awaited<ReturnType<typeof request.get>> | null = null;
+      for (let i = 0; i < 70 && !limited; i++) {
+        const res = await request.get(`/hb/${key}/weekly-training`);
+        if (res.status() === 429) limited = res;
+        else expect(res.status()).toBe(200);
+      }
+      expect(limited).not.toBeNull();
+      expect(await limited?.text()).toBe("too many pings\n");
+      expect(Number(limited?.headers()["retry-after"])).toBeGreaterThan(0);
+      expect(limited?.headers().ratelimit).toMatch(/"heartbeat";r=0/);
+    });
+
     test("adds an alert channel, a token and a status page", async ({ page, request }) => {
       await signIn(page, email, password);
       await page.goto(`/${org}/bot/alerts`);

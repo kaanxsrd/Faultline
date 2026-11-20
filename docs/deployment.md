@@ -29,15 +29,15 @@ Caddy gets a certificate for `DOMAIN`, the web container applies migrations and 
 
 ## Configuration
 
-| Variable              | Required | Default                 |                                                    |
-| --------------------- | -------- | ----------------------- | -------------------------------------------------- |
-| `DATABASE_URL`        | yes      |                         | PostgreSQL 15+                                     |
-| `APP_URL`             | yes      | `http://localhost:3000` | Public URL; DSNs, ping URLs and alert links use it |
-| `BETTER_AUTH_SECRET`  | yes      |                         | 32+ random characters                              |
-| `ALLOW_SIGNUPS`       |          | `true`                  | `false` closes sign-up                             |
-| `WORKER_TICK_SECONDS` |          | `10`                    | Deadline and outbox check interval                 |
-| `WORKER_PORT`         |          | `8081`                  | Worker health check port                           |
-| `FAULTLINE_DSN`       |          |                         | Lets the worker report its own errors              |
+| Variable              | Required | Default                 |                                                      |
+| --------------------- | -------- | ----------------------- | ---------------------------------------------------- |
+| `DATABASE_URL`        | yes      |                         | PostgreSQL 15+                                       |
+| `APP_URL`             | yes      | `http://localhost:3000` | Public URL; DSNs, ping URLs and alert links use it   |
+| `BETTER_AUTH_SECRET`  | yes      |                         | 32+ random characters; also keys rate-limit counters |
+| `ALLOW_SIGNUPS`       |          | `true`                  | `false` closes sign-up                               |
+| `WORKER_TICK_SECONDS` |          | `10`                    | Deadline and outbox check interval                   |
+| `WORKER_PORT`         |          | `8081`                  | Worker health check port                             |
+| `FAULTLINE_DSN`       |          |                         | Lets the worker report its own errors                |
 
 Alert URLs must use `https://` unless `APP_URL` itself is `http://`.
 
@@ -76,7 +76,7 @@ Migrations run before the web app starts. They are additive within a major versi
 
 ## Scaling
 
-- **Web** is stateless; run several behind Caddy. Rate limits are per instance, so each enforces its own share.
+- **Web** is stateless; run several behind Caddy. Rate limits are counted in Postgres (groundwork's `gw_rate_limits` table), so they hold across instances.
 - **Worker**: run two for redundancy. Rows are claimed with `SKIP LOCKED`; there is no leader to elect.
 - **Database**: the hot paths are indexed (`issue (project, fingerprint)`, `monitor (due_at)` for unpaused monitors, `notification (next_attempt_at)` for pending ones). Lower `retention_days` on chatty projects to keep `event` small.
 

@@ -1,7 +1,7 @@
 import { monitorBySlug, monitorByToken, type PingKind, recordPing } from "@faultline/db/ops";
 import { getDb } from "@/lib/db";
 import { appUrl } from "@/lib/env";
-import { rateLimit } from "@/lib/rate-limit";
+import { limits } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -26,10 +26,10 @@ function parseKind(seg: string | undefined): { kind: PingKind; exitCode: number 
   return null;
 }
 
-const text = (status: number, body: string) =>
+const text = (status: number, body: string, extra?: Readonly<Record<string, string>>) =>
   new Response(body, {
     status,
-    headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
+    headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", ...extra },
   });
 
 async function handle(req: Request, ctx: { params: Promise<{ path: string[] }> }) {
@@ -58,8 +58,8 @@ async function handle(req: Request, ctx: { params: Promise<{ path: string[] }> }
   const parsed = parseKind(kindSeg);
   if (!parsed) return text(400, "use /start, /fail or an exit code\n");
 
-  const limit = rateLimit(`hb:${target.monitor.id}`, 60);
-  if (!limit.ok) return text(429, "too many pings\n");
+  const limit = await limits().heartbeat.check(target.monitor.id);
+  if (!limit.allowed) return text(429, "too many pings\n", limit.headers);
 
   let body: string | null = null;
   if (req.method === "POST" || req.method === "PUT") {

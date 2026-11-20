@@ -1,3 +1,4 @@
+import { groundworkTables } from "@vantedev/groundwork/schema";
 import { sql } from "drizzle-orm";
 import {
   bigint,
@@ -415,3 +416,10 @@ export const statusNotice = pgTable(
   },
   (t) => [index("status_notice_project_idx").on(t.projectId, t.createdAt.desc())],
 );
+
+/* ------------------------------------------------------------ rate limits --
+ * groundwork's counters, shared by every web instance through Postgres. The
+ * table comes from groundwork and is migrated with the rest of this schema.
+ */
+
+export const { rateLimits } = groundworkTables();

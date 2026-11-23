@@ -31,7 +31,7 @@ Caddy gets a certificate for `DOMAIN`, the web container applies migrations and 
 
 | Variable              | Required | Default                 |                                                      |
 | --------------------- | -------- | ----------------------- | ---------------------------------------------------- |
-| `DATABASE_URL`        | yes      |                         | PostgreSQL 15+                                       |
+| `DATABASE_URL`        | yes      |                         | PostgreSQL 16+                                       |
 | `APP_URL`             | yes      | `http://localhost:3000` | Public URL; DSNs, ping URLs and alert links use it   |
 | `BETTER_AUTH_SECRET`  | yes      |                         | 32+ random characters; also keys rate-limit counters |
 | `ALLOW_SIGNUPS`       |          | `true`                  | `false` closes sign-up                               |
@@ -82,7 +82,7 @@ Migrations run before the web app starts. They are additive within a major versi
 
 ## Without Docker
 
-Requires Bun 1.3+ and PostgreSQL 15+.
+Requires Bun 1.3+ and PostgreSQL 16+.
 
 ```sh
 bun install --frozen-lockfile

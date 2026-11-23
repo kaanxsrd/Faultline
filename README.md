@@ -243,7 +243,7 @@ That starts Caddy with automatic HTTPS, the web app, the worker and PostgreSQL, 
 
 ## Develop
 
-Requires [Bun](https://bun.sh) 1.3+ and Docker (or any PostgreSQL 15+).
+Requires [Bun](https://bun.sh) 1.3+ and Docker (or any PostgreSQL 16+).
 
 ```sh
 cp .env.example .env

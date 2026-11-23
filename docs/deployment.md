@@ -76,7 +76,7 @@ Migrations run before the web app starts. They are additive within a major versi
 
 ## Scaling
 
-- **Web** is stateless; run several behind Caddy. Rate limits are counted in Postgres (groundwork's `gw_rate_limits` table), so they hold across instances.
+- **Web** is stateless; run several behind Caddy. Rate limits are counted in Postgres (groundwork's `gw_rate_limits` table), so they hold across instances. The worker deletes expired counters with its hourly retention.
 - **Worker**: run two for redundancy. Rows are claimed with `SKIP LOCKED`; there is no leader to elect.
 - **Database**: the hot paths are indexed (`issue (project, fingerprint)`, `monitor (due_at)` for unpaused monitors, `notification (next_attempt_at)` for pending ones). Lower `retention_days` on chatty projects to keep `event` small.
 

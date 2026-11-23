@@ -4,14 +4,16 @@
  * - missed heartbeats: monitors past their deadline go down and alert,
  * - expired mutes: muted issues whose time ran out start alerting again,
  * - delivery: pending alerts are sent with retries and backoff,
- * - retention, once an hour: old events, pings and notifications are deleted.
+ * - retention, once an hour: old events, pings and notifications are deleted, and so are
+ *   expired rate-limit counters (groundwork's gw_rate_limits).
  *
  * Every query claims rows with SKIP LOCKED, so running two workers is safe
  * (and how you get rid of a single point of failure).
  */
-import { createDatabase, DEFAULT_DATABASE_URL } from "@faultline/db";
+import { createDatabase, DEFAULT_DATABASE_URL, rateLimits } from "@faultline/db";
 import { applyRetention, checkOverdue, deliverPending, unmuteExpired } from "@faultline/db/ops";
 import { init } from "@vantedev/faultline-sdk";
+import { createRateLimiter } from "@vantedev/groundwork/rate-limit";
 import { z } from "zod";
 
 const env = z
@@ -28,6 +30,16 @@ const env = z
 const faultline = init({ dsn: env.FAULTLINE_DSN, tags: { service: "worker" } });
 const database = createDatabase(env.DATABASE_URL, { max: 4 });
 const db = database.db;
+// The web app counts rate limits; the worker only deletes expired counters. Cleaning up never
+// hashes a subject, so the worker needs no BETTER_AUTH_SECRET: groundwork reads the secret
+// only when a limit is checked.
+const limiter = createRateLimiter({
+  db,
+  table: rateLimits,
+  secret: () => {
+    throw new Error("The worker only cleans up rate limits; it never checks one.");
+  },
+});
 // Alerts to http:// URLs are only allowed when the app itself runs on http (local development).
 const allowHttp = env.APP_URL.startsWith("http://");
 
@@ -52,7 +64,8 @@ async function tick() {
   if (Date.now() - lastRetention > 3_600_000) {
     lastRetention = Date.now();
     const removed = await applyRetention(db);
-    log("retention", removed);
+    const rateLimitCounters = await limiter.cleanup();
+    log("retention", { ...removed, rateLimitCounters });
   }
   if (down || unmuted || delivered.claimed) {
     log("tick", { down, unmuted, ...delivered, ms: Date.now() - started });

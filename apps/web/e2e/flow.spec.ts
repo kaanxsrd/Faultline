@@ -66,6 +66,7 @@ test.describe
     test("resolves and reopens several issues from the list", async ({ page, request }) => {
       const event = (type: string) => ({
         id: hex32(),
+        timestamp: new Date().toISOString(),
         exception: {
           type,
           value: `${type} in a scheduled job`,
@@ -148,7 +149,9 @@ test.describe
       const token = await page.locator("code", { hasText: "fla_" }).innerText();
       const auth = { authorization: `Bearer ${token}` };
       const issues = await request.get("/api/v1/projects/bot/issues?status=all", { headers: auth });
-      expect((await issues.json()).issues[0].shortId).toBe("BOT-1");
+      // Every issue so far, whatever the order: BOT-1, then the two from the bulk-actions test.
+      const shortIds = (await issues.json()).issues.map((i: { shortId: string }) => i.shortId);
+      expect(shortIds.sort()).toEqual(["BOT-1", "BOT-2", "BOT-3"]);
       const muted = await request.patch("/api/v1/projects/bot/issues/BOT-1", {
         headers: auth,
         data: { status: "muted", mutedForSeconds: 3600 },

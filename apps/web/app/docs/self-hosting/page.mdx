@@ -28,7 +28,7 @@ That starts Caddy with automatic HTTPS, the web app, the worker and PostgreSQL. 
 
 | Variable              | Required | Default                 |                                                            |
 | --------------------- | -------- | ----------------------- | ---------------------------------------------------------- |
-| `DATABASE_URL`        | yes      |                         | PostgreSQL 15 or newer                                     |
+| `DATABASE_URL`        | yes      |                         | PostgreSQL 16 or newer                                     |
 | `APP_URL`             | yes      | `http://localhost:3000` | Public URL. DSNs, ping URLs and alert links are built from it. |
 | `BETTER_AUTH_SECRET`  | yes      |                         | 32+ random characters: `openssl rand -base64 32`           |
 | `ALLOW_SIGNUPS`       |          | `true`                  | `false` closes sign-up; invites still work                 |
